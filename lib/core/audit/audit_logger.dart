@@ -7,6 +7,8 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
+import 'analytics_sink.dart';
+
 /// Resolves the on-disk path of the local usage audit log. App-private
 /// support storage (not Documents - this is not user content and is never
 /// part of a database backup), same reasoning as
@@ -20,13 +22,21 @@ Future<File> resolveAuditFile() async {
 /// takes only enum-like strings, counts, and durations. See
 /// docs/superpowers/specs/2026-09-11-lot-e-usage-audit-design.md.
 class AuditLogger {
-  AuditLogger({required bool enabled, required this.fileResolver})
-      : _enabled = enabled,
+  AuditLogger({
+    required bool enabled,
+    required this.fileResolver,
+    bool cloudEnabled = false,
+    AnalyticsSink analyticsSink = const NoopAnalyticsSink(),
+  })  : _enabled = enabled,
+        _cloudEnabled = cloudEnabled,
+        _analyticsSink = analyticsSink,
         _sessionId = const Uuid().v4();
 
   final Future<File> Function() fileResolver;
   final String _sessionId;
   bool _enabled;
+  bool _cloudEnabled;
+  final AnalyticsSink _analyticsSink;
 
   // ponytail: fire-and-forget log calls can be issued back-to-back (e.g. the
   // six log methods called in immediate succession, or two AuditLogger
@@ -42,6 +52,7 @@ class AuditLogger {
   static const maxAge = Duration(days: 365);
 
   void setEnabled(bool value) => _enabled = value;
+  void setCloudEnabled(bool value) => _cloudEnabled = value;
 
   /// One rotation pass, run once at app startup before any writes: drops
   /// lines older than [maxAge] and keeps only the most recent [maxLines].
@@ -84,8 +95,7 @@ class AuditLogger {
     required int feedbackDurationMs,
     required String dismissedBy,
   }) {
-    unawaited(_append({
-      'type': 'checkin_scan',
+    unawaited(_append('checkin_scan', {
       'result': result,
       'presenceMode': presenceMode,
       'feedbackDurationMs': feedbackDurationMs,
@@ -94,8 +104,7 @@ class AuditLogger {
   }
 
   void logEventCreated({required String presenceMode, required int customFieldCount}) {
-    unawaited(_append({
-      'type': 'event_created',
+    unawaited(_append('event_created', {
       'presenceMode': presenceMode,
       'customFieldCount': customFieldCount,
     }));
@@ -106,8 +115,7 @@ class AuditLogger {
     required int durationMs,
     bool generic = false,
   }) {
-    unawaited(_append({
-      'type': 'tickets_generated',
+    unawaited(_append('tickets_generated', {
       'count': count,
       'durationMs': durationMs,
       'generic': generic,
@@ -119,8 +127,7 @@ class AuditLogger {
     required int errorCount,
     required int durationMs,
   }) {
-    unawaited(_append({
-      'type': 'beneficiaries_imported',
+    unawaited(_append('beneficiaries_imported', {
       'rowCount': rowCount,
       'errorCount': errorCount,
       'durationMs': durationMs,
@@ -128,32 +135,42 @@ class AuditLogger {
   }
 
   void logEventArchiveAction({required String action}) {
-    unawaited(_append({'type': 'event_archive_action', 'action': action}));
+    unawaited(_append('event_archive_action', {'action': action}));
   }
 
   void logBackupAction({required String action}) {
-    unawaited(_append({'type': 'backup_action', 'action': action}));
+    unawaited(_append('backup_action', {'action': action}));
   }
 
   /// ponytail: swallow-and-log is deliberate here, the one place in the app
   /// where that is correct - an audit write must never break the real
   /// feature it instruments. This covers fileResolver() itself (e.g.
   /// path_provider failing to resolve a directory), not just the write in
-  /// _writeOne, since both are equally "an audit write failed".
-  Future<void> _append(Map<String, dynamic> event) async {
-    if (!_enabled) return;
-    try {
-      final file = await fileResolver();
-      final key = file.path;
-      // Chain onto the per-path queue rather than awaiting immediately, so
-      // concurrent calls still serialize even if an earlier write is still
-      // in flight.
-      final previous = _writeQueues[key] ?? Future<void>.value();
-      final next = previous.then((_) => _writeOne(file, event));
-      _writeQueues[key] = next;
-      await next;
-    } catch (e) {
-      debugPrint('AuditLogger append failed: $e');
+  /// _writeOne, since both are equally "an audit write failed". The same
+  /// reasoning extends to the cloud-forwarding branch below: a failed or
+  /// slow network call must never throw into caller code either.
+  Future<void> _append(String type, Map<String, Object> fields) async {
+    if (_enabled) {
+      try {
+        final file = await fileResolver();
+        final key = file.path;
+        // Chain onto the per-path queue rather than awaiting immediately, so
+        // concurrent calls still serialize even if an earlier write is still
+        // in flight.
+        final previous = _writeQueues[key] ?? Future<void>.value();
+        final next = previous.then((_) => _writeOne(file, {'type': type, ...fields}));
+        _writeQueues[key] = next;
+        await next;
+      } catch (e) {
+        debugPrint('AuditLogger append failed: $e');
+      }
+    }
+    if (_enabled && _cloudEnabled) {
+      try {
+        _analyticsSink.logEvent(type, fields);
+      } catch (e) {
+        debugPrint('AuditLogger cloud forward failed: $e');
+      }
     }
   }
 

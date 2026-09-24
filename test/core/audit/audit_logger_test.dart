@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:dif_pass/core/audit/analytics_sink.dart';
 import 'package:dif_pass/core/audit/audit_logger.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -11,6 +12,15 @@ class _FakePathProviderPlatform extends PathProviderPlatform {
   final String path;
   @override
   Future<String?> getApplicationSupportPath() async => path;
+}
+
+class _FakeAnalyticsSink implements AnalyticsSink {
+  final calls = <(String, Map<String, Object>)>[];
+
+  @override
+  void logEvent(String name, Map<String, Object> parameters) {
+    calls.add((name, parameters));
+  }
 }
 
 // ponytail: AuditLogger's log methods are deliberately fire-and-forget
@@ -160,6 +170,78 @@ void main() {
 
     final lines = await readLines();
     expect(lines, hasLength(1));
+  });
+
+  test('cloud forwarding is off by default even when local logging is on', () async {
+    final sink = _FakeAnalyticsSink();
+    final logger = AuditLogger(
+      enabled: true,
+      fileResolver: () async => auditFile,
+      analyticsSink: sink,
+    );
+    logger.logBackupAction(action: 'export');
+    await Future<void>.delayed(_writeSettleDelay);
+
+    expect(sink.calls, isEmpty);
+    expect(await readLines(), hasLength(1));
+  });
+
+  test('cloud forwarding sends the event name and fields when both flags are on', () async {
+    final sink = _FakeAnalyticsSink();
+    final logger = AuditLogger(
+      enabled: true,
+      cloudEnabled: true,
+      fileResolver: () async => auditFile,
+      analyticsSink: sink,
+    );
+    logger.logCheckinScan(
+      result: 'new',
+      presenceMode: 'simple',
+      feedbackDurationMs: 1800,
+      dismissedBy: 'auto',
+    );
+    await Future<void>.delayed(_writeSettleDelay);
+
+    expect(sink.calls, hasLength(1));
+    expect(sink.calls.single.$1, 'checkin_scan');
+    expect(sink.calls.single.$2, {
+      'result': 'new',
+      'presenceMode': 'simple',
+      'feedbackDurationMs': 1800,
+      'dismissedBy': 'auto',
+    });
+  });
+
+  test('cloud forwarding stays off when only cloudEnabled is set but local logging is off', () async {
+    final sink = _FakeAnalyticsSink();
+    final logger = AuditLogger(
+      enabled: false,
+      cloudEnabled: true,
+      fileResolver: () async => auditFile,
+      analyticsSink: sink,
+    );
+    logger.logBackupAction(action: 'export');
+    await Future<void>.delayed(_writeSettleDelay);
+
+    expect(sink.calls, isEmpty);
+    expect(await auditFile.exists(), isFalse);
+  });
+
+  test('setCloudEnabled(true) turns on forwarding without recreating the logger', () async {
+    final sink = _FakeAnalyticsSink();
+    final logger = AuditLogger(
+      enabled: true,
+      fileResolver: () async => auditFile,
+      analyticsSink: sink,
+    );
+    logger.logBackupAction(action: 'export');
+    await Future<void>.delayed(_writeSettleDelay);
+    logger.setCloudEnabled(true);
+    logger.logBackupAction(action: 'import');
+    await Future<void>.delayed(_writeSettleDelay);
+
+    expect(sink.calls, hasLength(1));
+    expect(sink.calls.single.$1, 'backup_action');
   });
 
   test('a write failure does not throw', () async {
