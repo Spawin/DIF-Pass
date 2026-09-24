@@ -18,6 +18,7 @@ class AppSettingsNotifier extends Notifier<AppSettings> {
       checkinFeedbackDelayMs: value,
       localeOverride: state.localeOverride,
       auditEnabled: state.auditEnabled,
+      auditCloudEnabled: state.auditCloudEnabled,
     );
   }
 
@@ -27,6 +28,7 @@ class AppSettingsNotifier extends Notifier<AppSettings> {
       checkinFeedbackDelayMs: state.checkinFeedbackDelayMs,
       localeOverride: value,
       auditEnabled: state.auditEnabled,
+      auditCloudEnabled: state.auditCloudEnabled,
     );
   }
 
@@ -37,6 +39,18 @@ class AppSettingsNotifier extends Notifier<AppSettings> {
       checkinFeedbackDelayMs: state.checkinFeedbackDelayMs,
       localeOverride: state.localeOverride,
       auditEnabled: value,
+      auditCloudEnabled: state.auditCloudEnabled,
+    );
+  }
+
+  Future<void> setAuditCloudEnabled(bool value) async {
+    await AppSettings.saveAuditCloudEnabled(value);
+    ref.read(auditLoggerProvider).setCloudEnabled(value);
+    state = AppSettings(
+      checkinFeedbackDelayMs: state.checkinFeedbackDelayMs,
+      localeOverride: state.localeOverride,
+      auditEnabled: state.auditEnabled,
+      auditCloudEnabled: value,
     );
   }
 }

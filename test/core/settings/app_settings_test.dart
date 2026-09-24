@@ -69,4 +69,17 @@ void main() {
       expect(settings.auditEnabled, isTrue);
     });
   });
+
+  group('AppSettings.auditCloudEnabled', () {
+    test('defaults to false when nothing is stored', () async {
+      final settings = await AppSettings.load();
+      expect(settings.auditCloudEnabled, isFalse);
+    });
+
+    test('saveAuditCloudEnabled persists the value for a later load', () async {
+      await AppSettings.saveAuditCloudEnabled(true);
+      final settings = await AppSettings.load();
+      expect(settings.auditCloudEnabled, isTrue);
+    });
+  });
 }

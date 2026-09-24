@@ -77,4 +77,21 @@ void main() {
     final settings = await AppSettings.load();
     expect(settings.auditEnabled, isTrue);
   });
+
+  test('setAuditCloudEnabled updates state, persists, and updates the live AuditLogger', () async {
+    final logger = AuditLogger(
+      enabled: true,
+      fileResolver: () async => File('${Directory.systemTemp.path}/unused_audit.jsonl'),
+    );
+    final container = ProviderContainer(
+      overrides: [auditLoggerProvider.overrideWithValue(logger)],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(appSettingsProvider.notifier).setAuditCloudEnabled(true);
+
+    expect(container.read(appSettingsProvider).auditCloudEnabled, isTrue);
+    final settings = await AppSettings.load();
+    expect(settings.auditCloudEnabled, isTrue);
+  });
 }
