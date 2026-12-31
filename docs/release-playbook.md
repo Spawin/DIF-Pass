@@ -125,12 +125,10 @@ by hand (no CI, it changes rarely). Install the CLI once
 (`npm install -g firebase-tools`), sign in with an account that has access
 to the `dif-pass` project, then from the repository root.
 
-The contact address on the page is `contact@difpass.difcorporation.com`
-(a project address, never a personal one). Before deploying, send it a test
-mail and check that it arrives. It lives on a subdomain, so it needs its own
-MX records: the mail setup of `difcorporation.com` does not cover it, and
-`difpass` must not get a CNAME record (use an A record if the site is served
-from that name).
+The contact address on the page is `contact.difpass@difcorporation.com`
+(a project address, never a personal one). Mail for the domain is handled by
+OVH: create the address or a redirection there, send it a test mail and check
+that it arrives before deploying.
 
 ```bash
 firebase login
