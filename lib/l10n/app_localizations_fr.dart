@@ -532,4 +532,7 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsAuditCloudDeleteError =>
       'Echec de la reinitialisation des statistiques cloud';
+
+  @override
+  String get settingsPrivacyPolicy => 'Politique de confidentialite';
 }

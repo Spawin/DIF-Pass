@@ -312,6 +312,17 @@ void main() {
       expect(tester.widget<SwitchListTile>(cloud).value, isTrue);
     });
 
+    testWidgets('shows the privacy policy URL as selectable text', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await pumpAuditSettings(tester);
+
+      expect(find.text('Politique de confidentialite'), findsOneWidget);
+      expect(
+        find.widgetWithText(SelectableText, 'https://dif-pass.web.app/privacy/'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('reset cloud stats calls the injected reset function and shows a snackbar', (
       tester,
     ) async {

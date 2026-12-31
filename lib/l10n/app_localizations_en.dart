@@ -516,4 +516,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsAuditCloudDeleteError =>
       'Failed to reset cloud statistics';
+
+  @override
+  String get settingsPrivacyPolicy => 'Privacy policy';
 }

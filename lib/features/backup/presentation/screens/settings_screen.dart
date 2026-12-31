@@ -337,6 +337,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ref.read(appSettingsProvider.notifier).setAuditCloudEnabled(value)
                   : null,
             ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.settingsPrivacyPolicy),
+              // Selectable text rather than a link: opening it would need a
+              // new dependency.
+              subtitle: const SelectableText('https://dif-pass.web.app/privacy/'),
+            ),
             const SizedBox(height: 8),
             TextButton.icon(
               onPressed: _resetCloudStats,

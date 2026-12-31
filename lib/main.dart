@@ -14,7 +14,7 @@ import 'core/theme/app_theme.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
-    await Firebase.initializeApp();
+    await Firebase.initializeApp().timeout(const Duration(seconds: 5));
   } catch (e) {
     // ponytail: cloud analytics is optional, the offline app must still start.
     debugPrint('Firebase.initializeApp failed: $e');

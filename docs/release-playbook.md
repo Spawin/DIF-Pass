@@ -50,8 +50,8 @@ this must be done once through the Play Console web UI:
 
 1. Create the app (package `com.difcorporation.difpass`).
 2. Fill in the store listing, content rating questionnaire, and data safety
-   form - Play blocks any release, including via the API, until these are
-   complete.
+   form (see step 7) - Play blocks any release, including via the API,
+   until these are complete.
 3. Manually upload one AAB (built locally via `flutter build appbundle`) to
    the internal testing track. The API can only update an app that already
    has at least one existing release.
@@ -103,6 +103,10 @@ Open the project in Xcode, choose "Add Files to Runner...", select
 needed" unchecked). Until this is done, the iOS app sends nothing to
 Analytics.
 
+The iOS build should also set `FIREBASE_ANALYTICS_WITHOUT_ADID=true` in its
+environment (for example `FIREBASE_ANALYTICS_WITHOUT_ADID=true flutter build
+ios`), so that Analytics is linked without advertising ID support.
+
 ### 6. Firebase Hosting (privacy policy page)
 
 The privacy policy page lives in this repo under `hosting/` and is deployed
@@ -117,6 +121,36 @@ firebase deploy --only hosting
 
 The page is then served at `https://dif-pass.web.app/privacy/`. Update the
 page and redeploy whenever what the app collects changes.
+
+### 7. Play Data Safety form
+
+Deploy the privacy policy page (step 6) first and check that
+`https://dif-pass.web.app/privacy/` loads. Then, in Google Play Console, for
+the `dif-pass` app listing:
+
+1. Open App content > Data safety > Manage.
+2. Under Data collected, declare each of these with purpose "Analytics",
+   marked as optional (user-controlled), encrypted in transit:
+   - App activity
+   - Device or other IDs
+   - Approximate location (derived from the IP address)
+3. Set the Privacy policy URL (App content > Privacy policy) to
+   `https://dif-pass.web.app/privacy/`.
+4. Leave "Personal info" and "Photos" as "No" - unaffected by the usage
+   statistics; they only change once the separate paid cloud-backup feature
+   ships (see
+   `docs/superpowers/specs/2026-09-24-firebase-cloud-backup-design.md`).
+5. Before submitting, check the answers against Firebase's published Play
+   data disclosure guidance
+   (https://firebase.google.com/docs/android/play-data-disclosure, which
+   points to the Google Analytics documentation for Analytics itself).
+6. Also check ML Kit's disclosure
+   (https://developers.google.com/ml-kit/android-data-disclosure). The QR
+   scanner uses ML Kit, which sends device and app information, a
+   per-installation identifier and diagnostics **whatever the statistics
+   toggles say**. That likely means "Device or other IDs" cannot be marked
+   optional, and "App info and performance" (diagnostics) must be declared.
+7. Save and submit the updated form.
 
 ## Day-to-day usage
 
