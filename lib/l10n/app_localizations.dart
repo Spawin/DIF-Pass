@@ -929,7 +929,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAuditExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Locally records scans and the main actions (event creation, ticket generation, import, backup) to improve the app later. No names, no personal data. Stays on this device unless you export the file yourself. Can be turned off and deleted at any time.'**
+  /// **'Locally records scans and the main actions (event creation, ticket generation, import, backup) to improve the app later. No names, no personal data. Stays on this device unless you export the file yourself or turn on sharing below. Can be turned off and deleted at any time.'**
   String get settingsAuditExplanation;
 
   /// No description provided for @settingsAuditToggleLabel.

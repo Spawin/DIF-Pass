@@ -160,7 +160,7 @@
   "settingsLanguageEnglish": "Anglais",
   "settingsImportError": "Impossible d'importer ce fichier. Verifiez qu'il s'agit bien d'une sauvegarde DIF Pass valide.",
   "settingsAuditSectionTitle": "Statistiques d'utilisation",
-  "settingsAuditExplanation": "Enregistre localement les scans et les principales actions (creation d'evenement, generation de tickets, import, sauvegarde) pour ameliorer l'application plus tard. Aucun nom, aucune donnee personnelle. Reste sur cet appareil sauf si vous exportez le fichier vous-meme. Desactivable et supprimable a tout moment.",
+  "settingsAuditExplanation": "Enregistre localement les scans et les principales actions (creation d'evenement, generation de tickets, import, sauvegarde) pour ameliorer l'application plus tard. Aucun nom, aucune donnee personnelle. Reste sur cet appareil sauf si vous exportez le fichier vous-meme ou activez le partage ci-dessous. Desactivable et supprimable a tout moment.",
   "settingsAuditToggleLabel": "Activer les statistiques d'utilisation",
   "settingsAuditExportAction": "Exporter les donnees d'audit",
   "settingsAuditDeleteAction": "Supprimer les donnees d'audit",

@@ -482,7 +482,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsAuditExplanation =>
-      'Enregistre localement les scans et les principales actions (creation d\'evenement, generation de tickets, import, sauvegarde) pour ameliorer l\'application plus tard. Aucun nom, aucune donnee personnelle. Reste sur cet appareil sauf si vous exportez le fichier vous-meme. Desactivable et supprimable a tout moment.';
+      'Enregistre localement les scans et les principales actions (creation d\'evenement, generation de tickets, import, sauvegarde) pour ameliorer l\'application plus tard. Aucun nom, aucune donnee personnelle. Reste sur cet appareil sauf si vous exportez le fichier vous-meme ou activez le partage ci-dessous. Desactivable et supprimable a tout moment.';
 
   @override
   String get settingsAuditToggleLabel =>
