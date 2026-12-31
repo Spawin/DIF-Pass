@@ -50,6 +50,12 @@ android {
         }
     }
 
+    // "Lint vital" crashes on CI inside plugin modules (AndroidLintWorkAction
+    // cannot be instantiated). Dart code is still checked by `flutter analyze`.
+    lint {
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         release {
             signingConfig = if (hasReleaseSigning) {
