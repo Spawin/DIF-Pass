@@ -118,10 +118,11 @@ The iOS build should also set `FIREBASE_ANALYTICS_WITHOUT_ADID=true` in its
 environment (for example `FIREBASE_ANALYTICS_WITHOUT_ADID=true flutter build
 ios`), so that Analytics is linked without advertising ID support.
 
-### 6. Firebase Hosting (privacy policy page)
+### 6. Firebase Hosting (help page and privacy policy)
 
-The privacy policy page lives in this repo under `hosting/` and is deployed
-by hand (no CI, it changes rarely). Install the CLI once
+The help page (`hosting/index.html`, served at `https://dif-pass.web.app/`) and
+the privacy policy page live in this repo under `hosting/` and are deployed
+by hand (no CI, they change rarely). Install the CLI once
 (`npm install -g firebase-tools`), sign in with an account that has access
 to the `dif-pass` project, then from the repository root.
 

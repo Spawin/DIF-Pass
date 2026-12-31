@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIF Pass - Tickets et contrôle d'entrée, même sans internet</title>
+<meta name="description" content="Créez des tickets ou des badges à code QR et contrôlez les passages avec un téléphone, même sans internet.">
+<link rel="icon" href="icon.svg">
+<style>
+  :root { --ink:#1B1F3B; --night:#151937; --paper:#F3F3FA; --indigo:#4F5FEC; --teal:#14705C; --amber:#8A5300; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; line-height:1.55; color:var(--ink); background:#fff; }
+  main, header > div, footer { max-width: 900px; margin: 0 auto; padding: 0 1rem; }
+  header { background: var(--paper); padding: 2rem 0; }
+  header > div { display:flex; flex-wrap:wrap; gap:2rem; align-items:center; }
+  header .text { flex: 1 1 320px; }
+  header img { width: 240px; max-width:100%; }
+  h1 { font-size: 2rem; line-height:1.2; }
+  h2 { margin-top: 3rem; }
+  .button { display:inline-block; padding:.7rem 1.2rem; border-radius:10px; background:var(--indigo); color:#fff; text-decoration:none; font-weight:600; margin:.25rem .5rem .25rem 0; }
+  .soon { background:#5d6072; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:1rem; padding:0; list-style:none; counter-reset:step; }
+  .cards > li, .case { background:var(--paper); border-radius:14px; padding:1rem 1.25rem; }
+  .steps > li { counter-increment:step; }
+  .steps > li::before { content:counter(step); display:inline-grid; place-items:center; width:2rem; height:2rem; border-radius:50%; background:var(--night); color:#fff; font-weight:700; }
+  .case { margin-bottom:1rem; }
+  .tag { font-size:.8rem; font-weight:700; color:var(--amber); text-transform:uppercase; }
+  /* phone mock-up: one ticket scanned, then scanned again */
+  .phone { width:230px; height:400px; border:10px solid var(--night); border-radius:32px; background:#0d0f22; position:relative; overflow:hidden; margin:0 auto; }
+  .qr { position:absolute; left:50%; top:45%; width:120px; height:120px; margin:-60px 0 0 -60px; border:8px solid #fff; background:
+        conic-gradient(#000 25%, #fff 0 50%, #000 0 75%, #fff 0) 0 0/26px 26px; }
+  .line { position:absolute; left:25px; right:25px; height:3px; background:#5E6DF6; top:25%; animation: scan 2s ease-in-out infinite alternate; }
+  .msg { position:absolute; left:8px; right:8px; bottom:12px; padding:.6rem; border-radius:10px; color:#fff; text-align:center; font-weight:700; font-size:.9rem; }
+  .ok { background:var(--teal); animation: first 8s infinite; }
+  .dup { background:var(--amber); opacity:0; animation: second 8s infinite; }
+  @keyframes scan { to { top:66%; } }
+  @keyframes first { 0%,15%,50%,100% { opacity:0 } 20%,45% { opacity:1 } }
+  @keyframes second { 0%,60%,95%,100% { opacity:0 } 65%,90% { opacity:1 } }
+  @media (prefers-reduced-motion: reduce) { .line, .ok, .dup { animation:none; } }
+  footer { padding:2rem 1rem; font-size:.9rem; }
+  a { color: var(--indigo); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="text">
+      <img src="logo.svg" alt="DIF Pass">
+      <h1>Un ticket, un passage. Même sans internet.</h1>
+      <p>Créez des tickets ou des badges à code QR, puis contrôlez les passages avec un téléphone.
+      Pas de compte à créer, et vos listes restent sur votre appareil.</p>
+      <span class="button soon">Bientôt sur Google Play</span>
+      <a class="button" href="#testeurs">Devenir testeur</a>
+    </div>
+    <div class="phone" role="img" aria-label="Animation : un ticket est scanné et accepté, puis signalé comme déjà enregistré au second passage">
+      <div class="qr"></div><div class="line"></div>
+      <div class="msg ok">&#10003; Enregistré</div>
+      <div class="msg dup">Déjà enregistré à 12:04</div>
+    </div>
+  </div>
+</header>
+<main>
+  <h2>Comment ça marche</h2>
+  <ol class="cards steps">
+    <li><h3>Créer l'événement</h3><p>« Nouvel événement » : nom, date, lieu, logo, et le mode de présence (simple, ou entrées et sorties multiples).</p></li>
+    <li><h3>Ajouter les personnes</h3><p>Une par une, ou d'un coup avec « Importer un CSV » depuis un tableur.</p></li>
+    <li><h3>Distribuer les tickets</h3><p>« Générer les tickets », puis partagez-les un par un ou « Exporter les tickets » en PDF pour les imprimer.</p></li>
+    <li><h3>Contrôler</h3><p>« Contrôle » : scannez le code QR, ou saisissez l'identifiant du ticket. Le compteur et l'historique se mettent à jour.</p></li>
+  </ol>
+
+  <h2>Trois exemples</h2>
+  <article class="case">
+    <h3>Badges à l'entrée d'une réunion ou d'une réception</h3>
+    <p>Importez la liste des invités, imprimez les badges, scannez à l'arrivée. Vous voyez combien de personnes sont arrivées.
+    Avec « Entrées et sorties multiples », les allées et venues sont aussi enregistrées.</p>
+  </article>
+  <article class="case">
+    <h3>Remise de dons aux bénéficiaires</h3>
+    <p>Un ticket par bénéficiaire, en mode « Présence simple ». Au second passage, l'application indique
+    « Déjà enregistré » avec l'heure : personne n'est servi deux fois.</p>
+  </article>
+  <article class="case">
+    <h3>Distribution de repas à la cantine</h3>
+    <p>Créez un événement pour le repas, avec un ticket par personne (ou des tickets génériques, sans nom), en mode « Présence simple ».</p>
+    <p><span class="tag">Prévu</span> La remise à zéro des compteurs, pour réutiliser le même ticket chaque jour.
+    Aujourd'hui, il faut un nouvel événement et de nouveaux tickets à chaque repas.</p>
+  </article>
+
+  <h2>Bon à savoir</h2>
+  <ul>
+    <li>Le contrôle se fait sur <strong>un seul téléphone</strong> : les appareils ne se synchronisent pas entre eux.
+    <span class="tag">Prévu</span> Plusieurs points de contrôle.</li>
+    <li>Pensez à exporter une sauvegarde depuis les réglages : désinstaller l'application efface les données.</li>
+  </ul>
+
+  <h2 id="testeurs">Devenir testeur</h2>
+  <p>Nous cherchons des organisateurs, des associations et des enseignants pour essayer l'application sur un téléphone Android
+  pendant au moins 14 jours d'affilée, et nous dire ce qui manque.</p>
+  <p><a class="button" href="mailto:contact.difpass@difcorporation.com?subject=Test%20DIF%20Pass">Je veux tester</a></p>
+</main>
+<footer>DIF Corporation &middot; <a href="privacy/">Politique de confidentialité</a> &middot; Les écrans présentés sont des illustrations.</footer>
+</body>
+</html>
