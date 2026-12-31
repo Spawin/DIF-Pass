@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:dif_pass/l10n/app_localizations.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/audit/audit_logger.dart';
@@ -11,6 +12,7 @@ import 'core/theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
   final initialSettings = await AppSettings.load();
   final auditLogger = AuditLogger(
     enabled: initialSettings.auditEnabled,

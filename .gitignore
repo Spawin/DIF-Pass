@@ -51,5 +51,9 @@ app.*.map.json
 /android/app/*.jks
 /android/app/*.keystore
 
+# Firebase configuration (never commit - see docs/release-playbook.md)
+/android/app/google-services.json
+/ios/Runner/GoogleService-Info.plist
+
 # FVM Version Cache
 .fvm/
