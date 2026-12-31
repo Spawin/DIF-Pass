@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/audit/audit_logger.dart';
 import 'core/audit/audit_providers.dart';
+import 'core/audit/firebase_analytics_sink.dart';
 import 'core/router/app_router.dart';
 import 'core/settings/app_settings.dart';
 import 'core/settings/settings_providers.dart';
@@ -12,11 +13,18 @@ import 'core/theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
+  try {
+    await Firebase.initializeApp();
+  } catch (e) {
+    // ponytail: cloud analytics is optional, the offline app must still start.
+    debugPrint('Firebase.initializeApp failed: $e');
+  }
   final initialSettings = await AppSettings.load();
   final auditLogger = AuditLogger(
     enabled: initialSettings.auditEnabled,
+    cloudEnabled: initialSettings.auditCloudEnabled,
     fileResolver: resolveAuditFile,
+    analyticsSink: const FirebaseAnalyticsSink(),
   );
   await auditLogger.init();
   runApp(

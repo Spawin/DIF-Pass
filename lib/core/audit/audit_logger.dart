@@ -23,14 +23,11 @@ Future<File> resolveAuditFile() async {
 /// docs/superpowers/specs/2026-09-11-lot-e-usage-audit-design.md.
 class AuditLogger {
   AuditLogger({
-    required bool enabled,
+    required this._enabled,
     required this.fileResolver,
-    bool cloudEnabled = false,
-    AnalyticsSink analyticsSink = const NoopAnalyticsSink(),
-  })  : _enabled = enabled,
-        _cloudEnabled = cloudEnabled,
-        _analyticsSink = analyticsSink,
-        _sessionId = const Uuid().v4();
+    this._cloudEnabled = false,
+    this._analyticsSink = const NoopAnalyticsSink(),
+  }) : _sessionId = const Uuid().v4();
 
   final Future<File> Function() fileResolver;
   final String _sessionId;
@@ -51,14 +48,32 @@ class AuditLogger {
   static const maxLines = 20000;
   static const maxAge = Duration(days: 365);
 
-  void setEnabled(bool value) => _enabled = value;
-  void setCloudEnabled(bool value) => _cloudEnabled = value;
+  void setEnabled(bool value) {
+    _enabled = value;
+    _syncCollection();
+  }
+
+  void setCloudEnabled(bool value) {
+    _cloudEnabled = value;
+    _syncCollection();
+  }
+
+  /// Collection is off in the native config, so nothing leaves the device
+  /// unless both toggles are on.
+  void _syncCollection() {
+    try {
+      _analyticsSink.setCollectionEnabled(_enabled && _cloudEnabled);
+    } catch (e) {
+      debugPrint('AuditLogger cloud opt-in failed: $e');
+    }
+  }
 
   /// One rotation pass, run once at app startup before any writes: drops
   /// lines older than [maxAge] and keeps only the most recent [maxLines].
   /// ponytail: a single O(n) pass capped at maxLines, once per launch - not
   /// a per-write cost.
   Future<void> init() async {
+    _syncCollection();
     try {
       final file = await fileResolver();
       if (!await file.exists()) return;

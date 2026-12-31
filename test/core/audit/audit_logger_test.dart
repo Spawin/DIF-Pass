@@ -16,11 +16,23 @@ class _FakePathProviderPlatform extends PathProviderPlatform {
 
 class _FakeAnalyticsSink implements AnalyticsSink {
   final calls = <(String, Map<String, Object>)>[];
+  final collection = <bool>[];
+
+  @override
+  void setCollectionEnabled(bool value) => collection.add(value);
 
   @override
   void logEvent(String name, Map<String, Object> parameters) {
     calls.add((name, parameters));
   }
+}
+
+class _ThrowingAnalyticsSink implements AnalyticsSink {
+  @override
+  void setCollectionEnabled(bool value) => throw StateError('no firebase');
+
+  @override
+  void logEvent(String name, Map<String, Object> parameters) => throw StateError('no firebase');
 }
 
 // ponytail: AuditLogger's log methods are deliberately fire-and-forget
@@ -257,6 +269,77 @@ void main() {
       returnsNormally,
     );
     await Future<void>.delayed(_writeSettleDelay);
+  });
+
+  group('analytics collection opt-in', () {
+    late _FakeAnalyticsSink sink;
+    setUp(() => sink = _FakeAnalyticsSink());
+
+    AuditLogger build({required bool enabled, required bool cloudEnabled}) => AuditLogger(
+          enabled: enabled,
+          cloudEnabled: cloudEnabled,
+          fileResolver: () async => auditFile,
+          analyticsSink: sink,
+        );
+
+    for (final (enabled, cloudEnabled, expected) in [
+      (false, false, false),
+      (true, false, false),
+      (false, true, false),
+      (true, true, true),
+    ]) {
+      test('init with enabled=$enabled cloudEnabled=$cloudEnabled sets collection to $expected', () async {
+        await build(enabled: enabled, cloudEnabled: cloudEnabled).init();
+
+        expect(sink.collection, [expected]);
+      });
+    }
+
+    test('init sets collection even when the log file cannot be resolved', () async {
+      final logger = AuditLogger(
+        enabled: true,
+        cloudEnabled: true,
+        fileResolver: () async => throw const FileSystemException('no dir'),
+        analyticsSink: sink,
+      );
+
+      await logger.init();
+
+      expect(sink.collection, [true]);
+    });
+
+    test('setEnabled(false) turns collection off', () {
+      build(enabled: true, cloudEnabled: true).setEnabled(false);
+
+      expect(sink.collection, [false]);
+    });
+
+    test('setCloudEnabled(false) turns collection off', () {
+      build(enabled: true, cloudEnabled: true).setCloudEnabled(false);
+
+      expect(sink.collection, [false]);
+    });
+
+    test('collection turns on only once both toggles are on', () {
+      final logger = build(enabled: false, cloudEnabled: false);
+      logger.setEnabled(true);
+      logger.setCloudEnabled(true);
+
+      expect(sink.collection, [false, true]);
+    });
+
+    test('a throwing sink never breaks init or the toggles', () async {
+      final logger = AuditLogger(
+        enabled: true,
+        cloudEnabled: true,
+        fileResolver: () async => auditFile,
+        analyticsSink: _ThrowingAnalyticsSink(),
+      );
+
+      await expectLater(logger.init(), completes);
+      expect(() => logger.setEnabled(false), returnsNormally);
+      expect(() => logger.setCloudEnabled(false), returnsNormally);
+    });
   });
 
   group('init', () {
