@@ -131,11 +131,18 @@ one).
 
 ```bash
 firebase login
+firebase hosting:sites:list --project dif-pass   # must list the dif-pass site
 firebase deploy --only hosting
 ```
 
 The page is then served at `https://dif-pass.web.app/privacy/`. Update the
 page and redeploy whenever what the app collects changes.
+
+**If deploy fails** with "resolving hosting target of a site with no site
+name or target name" (often after a warning that
+`firebasehosting.googleapis.com` could not be checked), the CLI session has
+most likely expired: run `firebase logout`, then `firebase login`. Enabling
+the API again does not help.
 
 ### 7. Play Data Safety form
 
@@ -166,6 +173,12 @@ the `dif-pass` app listing:
    toggles say**. That likely means "Device or other IDs" cannot be marked
    optional, and "App info and performance" (diagnostics) must be declared.
 7. Save and submit the updated form.
+
+The form can also be filled by exporting it as CSV, editing the "Response
+value" column and importing it back. The app has no account creation: if the
+console then asks whether users can sign in with accounts created outside the
+app, answer "No", and answer "No" to the data deletion request question (the
+statistics cannot be traced back to a person).
 
 ## Day-to-day usage
 

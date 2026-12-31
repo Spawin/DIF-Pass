@@ -55,5 +55,8 @@ app.*.map.json
 /android/app/google-services.json
 /ios/Runner/GoogleService-Info.plist
 
+# Firebase CLI local cache (created by firebase deploy)
+.firebase/
+
 # FVM Version Cache
 .fvm/
