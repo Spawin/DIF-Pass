@@ -29,3 +29,9 @@ tel quel sur un store.
 ## Exemples d'utilisation
 - 22_exemple_ios.png
 - 23_exemple_android_adaptive.png
+
+## Logo vectoriel (`vector/`)
+
+Source de l'icône, de l'écran de démarrage et de l'icône Play Store (SVG + exports PNG).
+`icone_seule.png` (badge des tickets) en est un rendu 512 px. Les découpes numérotées
+ci-dessus ne servent plus à générer les icônes.

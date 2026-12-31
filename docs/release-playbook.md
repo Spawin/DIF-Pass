@@ -192,11 +192,9 @@ statistics cannot be traced back to a person).
   choosing the release tag and the track (internal/alpha/beta/production).
   Production requires typing `PRODUCTION` in the confirmation field.
 
-## Known limitation
+## App icon and splash screen
 
-The app icon and splash image currently come from a low-resolution
-moodboard crop (see `assets/brand/README.md`) - fine for internal/test
-builds, but re-run `fvm dart run flutter_launcher_icons` and
-`fvm dart run flutter_native_splash:create` once a real 512x512+ (ideally
-1024x1024) export of the logo exists, before a production Play Store
-submission.
+Both are generated from the vector logo exports in `assets/brand/vector/`.
+After changing the logo, run `fvm dart run flutter_launcher_icons` and
+`fvm dart run flutter_native_splash:create`, then commit the generated files.
+The Play Store listing icon is `assets/brand/vector/icon_play_512.png`.
