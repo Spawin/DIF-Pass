@@ -66,6 +66,58 @@ this must be done once through the Play Console web UI:
    permission only once you trust the pipeline).
 4. Paste the JSON content into the `PLAY_STORE_SERVICE_ACCOUNT_JSON` secret.
 
+### 5. Firebase configuration
+
+The app uses Google Analytics for Firebase for the opt-in usage statistics.
+
+The Blaze (pay-as-you-go) plan is **not** required for Analytics or Hosting.
+It is only needed later, for the paid cloud backup feature (Cloud Storage),
+so there is no need to upgrade now.
+
+1. Create the `dif-pass` Firebase project (console.firebase.google.com) and
+   register the Android app (`com.difcorporation.difpass`) and the iOS app
+   (bundle ID from the Runner target in `ios/Runner.xcodeproj`).
+2. Enable Google Analytics on the project (Project settings > Integrations)
+   **before** downloading the config files. If you enable it afterwards,
+   download both files again.
+3. Download `google-services.json` and `GoogleService-Info.plist` from the
+   Firebase console. Never commit either file (both are gitignored).
+4. Add the two GitHub repository secrets:
+
+| Secret | Value |
+|---|---|
+| `GOOGLE_SERVICES_JSON_BASE64` | `base64 -w0 android/app/google-services.json` output |
+| `GOOGLE_SERVICE_INFO_PLIST_BASE64` | `base64 -w0 ios/Runner/GoogleService-Info.plist` output (not yet used by CI: there is no iOS build pipeline yet) |
+
+   The "Build release" workflow stops with an error if
+   `GOOGLE_SERVICES_JSON_BASE64` is missing.
+
+5. For local development, each developer downloads their own copy of both
+   files from the Firebase console and places them at
+   `android/app/google-services.json` and
+   `ios/Runner/GoogleService-Info.plist`.
+
+**iOS, still to do (needs a Mac):** having the plist on disk is not enough.
+Open the project in Xcode, choose "Add Files to Runner...", select
+`GoogleService-Info.plist`, and check the `Runner` target ("Copy items if
+needed" unchecked). Until this is done, the iOS app sends nothing to
+Analytics.
+
+### 6. Firebase Hosting (privacy policy page)
+
+The privacy policy page lives in this repo under `hosting/` and is deployed
+by hand (no CI, it changes rarely). Install the CLI once
+(`npm install -g firebase-tools`), sign in with an account that has access
+to the `dif-pass` project, then from the repository root:
+
+```bash
+firebase login
+firebase deploy --only hosting
+```
+
+The page is then served at `https://dif-pass.web.app/privacy/`. Update the
+page and redeploy whenever what the app collects changes.
+
 ## Day-to-day usage
 
 - **Bump the version**: run the "Bump app version" workflow (patch/minor/
