@@ -92,6 +92,17 @@ so there is no need to upgrade now.
    The "Build release" workflow stops with an error if
    `GOOGLE_SERVICES_JSON_BASE64` is missing.
 
+   On Windows (PowerShell, from the repository root), copy the value to the
+   clipboard, then paste it in GitHub under Settings > Secrets and variables >
+   Actions > New repository secret:
+
+   ```powershell
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\android\app\google-services.json")) | Set-Clipboard
+   ```
+
+   Base64 is not encryption. It turns the multi-line JSON into a single line,
+   which shells cannot mangle and GitHub can mask reliably in logs.
+
 5. For local development, each developer downloads their own copy of both
    files from the Firebase console and places them at
    `android/app/google-services.json` and
@@ -112,7 +123,11 @@ ios`), so that Analytics is linked without advertising ID support.
 The privacy policy page lives in this repo under `hosting/` and is deployed
 by hand (no CI, it changes rarely). Install the CLI once
 (`npm install -g firebase-tools`), sign in with an account that has access
-to the `dif-pass` project, then from the repository root:
+to the `dif-pass` project, then from the repository root.
+
+**Before the first deploy**, replace `[ADRESSE DE CONTACT À DÉFINIR]` in
+`hosting/privacy/index.html` with a project contact address (not a personal
+one).
 
 ```bash
 firebase login
