@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,6 +23,8 @@ import '../widgets/import_confirm_dialog.dart';
 
 Future<void> _deleteFile(File file) => file.delete();
 
+Future<void> _resetCloudAnalytics() => FirebaseAnalytics.instance.resetAnalyticsData();
+
 Future<File?> _resolveExistingAuditFile() async {
   final file = await resolveAuditFile();
   return await file.exists() ? file : null;
@@ -32,6 +35,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
     this.pickFile = FilePicker.pickFile,
     this.deleteAuditFile = _deleteFile,
     this.resolveExistingAuditFile = _resolveExistingAuditFile,
+    this.resetCloudAnalytics = _resetCloudAnalytics,
     super.key,
   });
 
@@ -60,6 +64,10 @@ class SettingsScreen extends ConsumerStatefulWidget {
   // file exists on disk at pump time. Tests fake the presence/absence of
   // the file directly instead of relying on a real filesystem check.
   final Future<File?> Function() resolveExistingAuditFile;
+
+  // Injectable for the same reason as pickFile above: the real
+  // FirebaseAnalytics call talks to a platform channel.
+  final Future<void> Function() resetCloudAnalytics;
 
   @override
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
@@ -209,6 +217,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  // Resets the on-device analytics data and instance ID only; it does not
+  // erase what was already sent, so the copy must not promise deletion.
+  Future<void> _resetCloudStats() async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await widget.resetCloudAnalytics();
+      if (!mounted) return;
+      messenger.showSnackBar(SnackBar(content: Text(l10n.settingsAuditCloudDeleteSuccess)));
+    } catch (e) {
+      if (!mounted) return;
+      messenger.showSnackBar(SnackBar(content: Text(l10n.settingsAuditCloudDeleteError)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -301,6 +324,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ],
                 );
               },
+            ),
+            const SizedBox(height: 24),
+            Text(l10n.settingsAuditCloudExplanation, style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: 8),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.settingsAuditCloudToggleLabel),
+              value: settings.auditCloudEnabled,
+              onChanged: settings.auditEnabled
+                  ? (value) =>
+                      ref.read(appSettingsProvider.notifier).setAuditCloudEnabled(value)
+                  : null,
+            ),
+            const SizedBox(height: 8),
+            TextButton.icon(
+              onPressed: _resetCloudStats,
+              icon: const Icon(Icons.cloud_off_outlined),
+              label: Text(l10n.settingsAuditCloudDeleteAction),
+              style: TextButton.styleFrom(
+                foregroundColor: Theme.of(context).colorScheme.error,
+              ),
             ),
           ],
         ),

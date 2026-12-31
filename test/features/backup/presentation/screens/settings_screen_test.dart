@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:dif_pass/core/audit/audit_logger.dart';
 import 'package:dif_pass/core/audit/audit_providers.dart';
 import 'package:dif_pass/core/settings/app_settings.dart';
+import 'package:dif_pass/core/settings/settings_providers.dart';
 import 'package:dif_pass/core/theme/app_colors.dart';
 import 'package:dif_pass/features/backup/data/backup_repository.dart';
 import 'package:dif_pass/features/backup/presentation/providers/backup_providers.dart';
@@ -241,14 +242,21 @@ void main() {
       WidgetTester tester, {
       Future<File?> Function()? resolveExistingAuditFile,
       Future<void> Function(File file)? deleteAuditFile,
+      Future<void> Function()? resetCloudAnalytics,
+      AppSettings? initialSettings,
     }) async {
       await tester.pumpWidget(
         _wrap(
           SettingsScreen(
             resolveExistingAuditFile: resolveExistingAuditFile ?? () async => null,
             deleteAuditFile: deleteAuditFile ?? (file) async {},
+            resetCloudAnalytics: resetCloudAnalytics ?? () async {},
           ),
-          extraOverrides: [auditLoggerProvider.overrideWithValue(logger)],
+          extraOverrides: [
+            auditLoggerProvider.overrideWithValue(logger),
+            if (initialSettings != null)
+              appSettingsProvider.overrideWith(() => AppSettingsNotifier(initialSettings)),
+          ],
           locale: const Locale('fr'),
         ),
       );
@@ -256,15 +264,91 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('toggling the switch persists the preference', (tester) async {
+    testWidgets('toggling the local switch persists the preference', (tester) async {
       SharedPreferences.setMockInitialValues({});
       await pumpAuditSettings(tester);
 
-      await tester.tap(find.byType(Switch));
+      final localSwitch = find.widgetWithText(SwitchListTile, 'Activer les statistiques d\'utilisation');
+      await tester.ensureVisible(localSwitch);
+      await tester.tap(localSwitch);
       await tester.pumpAndSettle();
 
       final settings = await AppSettings.load();
       expect(settings.auditEnabled, isTrue);
+    });
+
+    testWidgets('cloud switch is off and disabled when local audit is off', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await pumpAuditSettings(tester);
+
+      final cloudSwitch = tester.widget<SwitchListTile>(
+        find.widgetWithText(SwitchListTile, 'Partager des statistiques d\'usage anonymes'),
+      );
+      expect(cloudSwitch.value, isFalse);
+      expect(cloudSwitch.onChanged, isNull);
+    });
+
+    testWidgets('cloud switch is enabled and persists when local audit is already on', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({'audit_enabled': true});
+      // The provider does not read SharedPreferences itself (main() passes
+      // the loaded settings in), so the initial state is injected the same way.
+      await pumpAuditSettings(
+        tester,
+        initialSettings: const AppSettings(
+          checkinFeedbackDelayMs: AppSettings.defaultDelayMs,
+          auditEnabled: true,
+        ),
+      );
+
+      final cloud = find.widgetWithText(SwitchListTile, 'Partager des statistiques d\'usage anonymes');
+      await tester.ensureVisible(cloud);
+      await tester.tap(cloud);
+      await tester.pumpAndSettle();
+
+      final settings = await AppSettings.load();
+      expect(settings.auditCloudEnabled, isTrue);
+      expect(tester.widget<SwitchListTile>(cloud).value, isTrue);
+    });
+
+    testWidgets('reset cloud stats calls the injected reset function and shows a snackbar', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      var resetCalled = false;
+      await pumpAuditSettings(
+        tester,
+        resetCloudAnalytics: () async {
+          resetCalled = true;
+        },
+      );
+
+      final resetTrigger = find.widgetWithText(TextButton, 'Reinitialiser les statistiques cloud');
+      await tester.ensureVisible(resetTrigger);
+      await tester.tap(resetTrigger);
+      await tester.pumpAndSettle();
+
+      expect(resetCalled, isTrue);
+      expect(find.text('Identifiant statistique reinitialise'), findsOneWidget);
+    });
+
+    testWidgets('reset cloud stats shows an error snackbar when reset fails', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await pumpAuditSettings(
+        tester,
+        resetCloudAnalytics: () async => throw Exception('network error'),
+      );
+
+      final resetTrigger = find.widgetWithText(TextButton, 'Reinitialiser les statistiques cloud');
+      await tester.ensureVisible(resetTrigger);
+      await tester.tap(resetTrigger);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Echec de la reinitialisation des statistiques cloud'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('export and delete buttons are disabled when no audit file exists', (

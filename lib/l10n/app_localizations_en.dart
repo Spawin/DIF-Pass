@@ -498,4 +498,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAuditExportError => 'Failed to export audit data';
+
+  @override
+  String get settingsAuditCloudToggleLabel =>
+      'Share anonymous usage statistics';
+
+  @override
+  String get settingsAuditCloudExplanation =>
+      'In addition to staying on this device, these same events are also sent to Google Analytics for Firebase to help improve the app for everyone. Google Analytics then also automatically records app opens, sessions, screens and device information. Uses an anonymous installation identifier, never your name or your data. Requires the usage statistics toggle above to be on. Can be turned off at any time. Resetting changes the identifier on this device; it does not erase data already sent.';
+
+  @override
+  String get settingsAuditCloudDeleteAction => 'Reset cloud statistics';
+
+  @override
+  String get settingsAuditCloudDeleteSuccess => 'Statistics identifier reset';
+
+  @override
+  String get settingsAuditCloudDeleteError =>
+      'Failed to reset cloud statistics';
 }

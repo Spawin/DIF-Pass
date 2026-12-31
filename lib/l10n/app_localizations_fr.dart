@@ -512,4 +512,24 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsAuditExportError =>
       'Echec de l\'export des donnees d\'audit';
+
+  @override
+  String get settingsAuditCloudToggleLabel =>
+      'Partager des statistiques d\'usage anonymes';
+
+  @override
+  String get settingsAuditCloudExplanation =>
+      'En plus de rester sur cet appareil, ces memes evenements sont aussi envoyes a Google Analytics pour Firebase afin d\'ameliorer l\'application pour tous les utilisateurs. Google Analytics enregistre alors aussi automatiquement l\'ouverture de l\'application, les sessions, les ecrans et des informations sur l\'appareil. Utilise un identifiant d\'installation anonyme, jamais votre nom ou vos donnees. Necessite que les statistiques d\'utilisation ci-dessus soient activees. Desactivable a tout moment. La reinitialisation change l\'identifiant sur cet appareil sans effacer les donnees deja envoyees.';
+
+  @override
+  String get settingsAuditCloudDeleteAction =>
+      'Reinitialiser les statistiques cloud';
+
+  @override
+  String get settingsAuditCloudDeleteSuccess =>
+      'Identifiant statistique reinitialise';
+
+  @override
+  String get settingsAuditCloudDeleteError =>
+      'Echec de la reinitialisation des statistiques cloud';
 }
