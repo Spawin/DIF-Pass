@@ -1207,13 +1207,26 @@ Store Data Safety form in Step 4.
 In Google Play Console, for the `dif-pass` app listing:
 
 1. Open App content > Data safety > Manage.
-2. Add "App activity" under Data collected, purpose "Analytics", marked as
-   optional (user-controlled), encrypted in transit.
+2. Under Data collected, declare each of these with purpose "Analytics",
+   marked as optional (user-controlled), encrypted in transit:
+   - App activity
+   - Device or other IDs
+   - Approximate location (derived from the IP address)
 3. Set the Privacy policy URL to the page deployed in Step 3.
 4. Leave "Personal info" and "Photos" as "No" - unaffected by this feature;
    they only change once the separate paid cloud-backup feature ships (see
    `docs/superpowers/specs/2026-09-24-firebase-cloud-backup-design.md`).
-5. Save and submit the updated form.
+5. Before submitting, check the answers against Firebase's published Play
+   data disclosure guidance
+   (https://firebase.google.com/docs/android/play-data-disclosure, which
+   points to the Google Analytics documentation for Analytics itself).
+6. Also check ML Kit's disclosure
+   (https://developers.google.com/ml-kit/android-data-disclosure). The QR
+   scanner uses ML Kit, which sends device and app information, a
+   per-installation identifier and diagnostics whatever the statistics
+   toggle says. That likely means "Device or other IDs" cannot be marked
+   optional, and "App info and performance" (diagnostics) must be declared.
+7. Save and submit the updated form.
 
 - [ ] **Step 5: Commit the hosting files**
 
