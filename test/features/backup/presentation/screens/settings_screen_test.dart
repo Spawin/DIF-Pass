@@ -316,7 +316,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       await pumpAuditSettings(tester);
 
-      expect(find.text('Politique de confidentialite'), findsOneWidget);
+      expect(find.text('Politique de confidentialité'), findsOneWidget);
       expect(
         find.widgetWithText(SelectableText, 'https://dif-pass.web.app/privacy/'),
         findsOneWidget,
@@ -335,13 +335,13 @@ void main() {
         },
       );
 
-      final resetTrigger = find.widgetWithText(TextButton, 'Reinitialiser les statistiques cloud');
+      final resetTrigger = find.widgetWithText(TextButton, 'Réinitialiser les statistiques cloud');
       await tester.ensureVisible(resetTrigger);
       await tester.tap(resetTrigger);
       await tester.pumpAndSettle();
 
       expect(resetCalled, isTrue);
-      expect(find.text('Identifiant statistique reinitialise'), findsOneWidget);
+      expect(find.text('Identifiant statistique réinitialisé'), findsOneWidget);
     });
 
     testWidgets('reset cloud stats shows an error snackbar when reset fails', (tester) async {
@@ -351,13 +351,13 @@ void main() {
         resetCloudAnalytics: () async => throw Exception('network error'),
       );
 
-      final resetTrigger = find.widgetWithText(TextButton, 'Reinitialiser les statistiques cloud');
+      final resetTrigger = find.widgetWithText(TextButton, 'Réinitialiser les statistiques cloud');
       await tester.ensureVisible(resetTrigger);
       await tester.tap(resetTrigger);
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Echec de la reinitialisation des statistiques cloud'),
+        find.text('Échec de la réinitialisation des statistiques cloud'),
         findsOneWidget,
       );
     });
@@ -371,7 +371,7 @@ void main() {
       expect(
         tester
             .widget<OutlinedButton>(
-              find.widgetWithText(OutlinedButton, 'Exporter les donnees d\'audit'),
+              find.widgetWithText(OutlinedButton, 'Exporter les données d\'audit'),
             )
             .onPressed,
         isNull,
@@ -379,7 +379,7 @@ void main() {
       expect(
         tester
             .widget<TextButton>(
-              find.widgetWithText(TextButton, 'Supprimer les donnees d\'audit'),
+              find.widgetWithText(TextButton, 'Supprimer les données d\'audit'),
             )
             .onPressed,
         isNull,
@@ -387,7 +387,7 @@ void main() {
       expect(
         tester
             .widget<OutlinedButton>(
-              find.widgetWithText(OutlinedButton, 'Exporter les donnees d\'audit'),
+              find.widgetWithText(OutlinedButton, 'Exporter les données d\'audit'),
             )
             .style
             ?.foregroundColor
@@ -397,7 +397,7 @@ void main() {
       expect(
         tester
             .widget<TextButton>(
-              find.widgetWithText(TextButton, 'Supprimer les donnees d\'audit'),
+              find.widgetWithText(TextButton, 'Supprimer les données d\'audit'),
             )
             .style
             ?.foregroundColor
@@ -429,11 +429,11 @@ void main() {
       // The button sits below the fold on a typical test viewport, inside
       // the settings body's SingleChildScrollView - scroll it into view
       // before tapping, or the tap misses (offset outside the render tree).
-      final deleteTrigger = find.widgetWithText(TextButton, 'Supprimer les donnees d\'audit');
+      final deleteTrigger = find.widgetWithText(TextButton, 'Supprimer les données d\'audit');
       await tester.ensureVisible(deleteTrigger);
       await tester.tap(deleteTrigger);
       await tester.pumpAndSettle();
-      expect(find.text('Supprimer les donnees d\'audit ?'), findsOneWidget);
+      expect(find.text('Supprimer les données d\'audit ?'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(TextButton, 'Annuler'));
       await tester.pumpAndSettle();

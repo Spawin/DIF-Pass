@@ -25,7 +25,7 @@ void main() {
     }
 
     final fr = await loadFor(const Locale('fr'));
-    expect(fr.eventsListTitle, 'Evenements');
+    expect(fr.eventsListTitle, 'Événements');
 
     final en = await loadFor(const Locale('en'));
     expect(en.eventsListTitle, 'Events');

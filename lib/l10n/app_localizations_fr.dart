@@ -12,7 +12,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appTitle => 'DIF Pass';
 
   @override
-  String get eventsListTitle => 'Evenements';
+  String get eventsListTitle => 'Événements';
 
   @override
   String get eventsArchiveAction => 'Archives';
@@ -24,36 +24,36 @@ class AppLocalizationsFr extends AppLocalizations {
   String get eventsMoreActions => 'Plus d\'actions';
 
   @override
-  String get eventsBeneficiariesAction => 'Beneficiaires';
+  String get eventsBeneficiariesAction => 'Bénéficiaires';
 
   @override
-  String get eventsCheckInAction => 'Controle';
+  String get eventsCheckInAction => 'Contrôle';
 
   @override
   String get eventsTicketsAction => 'Tickets';
 
   @override
   String get eventsEmptyState =>
-      'Aucun evenement pour l\'instant. Creez-en un pour commencer.';
+      'Aucun événement pour l\'instant. Créez-en un pour commencer.';
 
   @override
-  String get eventsNewAction => 'Nouvel evenement';
+  String get eventsNewAction => 'Nouvel événement';
 
   @override
   String get eventsLoadError =>
-      'Un probleme est survenu lors du chargement des evenements.';
+      'Un problème est survenu lors du chargement des événements.';
 
   @override
-  String get eventsArchiveError => 'Impossible d\'archiver cet evenement.';
+  String get eventsArchiveError => 'Impossible d\'archiver cet événement.';
 
   @override
-  String get eventsArchivedMessage => 'Evenement archive.';
+  String get eventsArchivedMessage => 'Événement archivé.';
 
   @override
-  String get eventFormTitleCreate => 'Nouvel evenement';
+  String get eventFormTitleCreate => 'Nouvel événement';
 
   @override
-  String get eventFormTitleEdit => 'Modifier l\'evenement';
+  String get eventFormTitleEdit => 'Modifier l\'événement';
 
   @override
   String get eventFormNameLabel => 'Nom';
@@ -71,67 +71,67 @@ class AppLocalizationsFr extends AppLocalizations {
   String get eventFormLogoAction => 'Choisir un logo';
 
   @override
-  String get eventFormPresenceModeLabel => 'Mode de presence';
+  String get eventFormPresenceModeLabel => 'Mode de présence';
 
   @override
-  String get eventFormPresenceModeSimple => 'Presence simple';
+  String get eventFormPresenceModeSimple => 'Présence simple';
 
   @override
-  String get eventFormPresenceModeMultiple => 'Entrees et sorties multiples';
+  String get eventFormPresenceModeMultiple => 'Entrées et sorties multiples';
 
   @override
-  String get eventFormCustomFieldsLabel => 'Champs personnalises';
+  String get eventFormCustomFieldsLabel => 'Champs personnalisés';
 
   @override
   String get eventFormAddFieldAction => 'Ajouter un champ';
 
   @override
-  String get eventFormFieldLabelHint => 'Libelle';
+  String get eventFormFieldLabelHint => 'Libellé';
 
   @override
   String get eventFormFieldLabelRequired =>
-      'Le libelle du champ est obligatoire';
+      'Le libellé du champ est obligatoire';
 
   @override
   String get eventFormCustomFieldsLocked =>
-      'Verrouille : des tickets existent deja pour cet evenement';
+      'Verrouillé : des tickets existent déjà pour cet événement';
 
   @override
   String get eventFormSaveAction => 'Enregistrer';
 
   @override
-  String get eventFormLoadError => 'Impossible de charger cet evenement.';
+  String get eventFormLoadError => 'Impossible de charger cet événement.';
 
   @override
-  String get eventFormSaveError => 'Impossible d\'enregistrer cet evenement.';
+  String get eventFormSaveError => 'Impossible d\'enregistrer cet événement.';
 
   @override
   String get eventsArchiveTitle => 'Archives';
 
   @override
-  String get eventsArchiveEmptyState => 'Aucun evenement archive';
+  String get eventsArchiveEmptyState => 'Aucun événement archivé';
 
   @override
   String get eventsRestoreAction => 'Restaurer';
 
   @override
-  String get eventsRestoreError => 'Impossible de restaurer cet evenement.';
+  String get eventsRestoreError => 'Impossible de restaurer cet événement.';
 
   @override
-  String get eventsRestoredMessage => 'Evenement restaure.';
+  String get eventsRestoredMessage => 'Événement restauré.';
 
   @override
-  String get eventsDeletePermanentlyAction => 'Supprimer definitivement';
+  String get eventsDeletePermanentlyAction => 'Supprimer définitivement';
 
   @override
-  String get eventsDeleteConfirmTitle => 'Supprimer definitivement ?';
+  String get eventsDeleteConfirmTitle => 'Supprimer définitivement ?';
 
   @override
-  String get eventsDeleteConfirmBody => 'Cette action est irreversible.';
+  String get eventsDeleteConfirmBody => 'Cette action est irréversible.';
 
   @override
   String get eventsDeletePermanentlyError =>
-      'Impossible de supprimer cet evenement.';
+      'Impossible de supprimer cet événement.';
 
   @override
   String get commonCancel => 'Annuler';
@@ -146,41 +146,41 @@ class AppLocalizationsFr extends AppLocalizations {
   String get commonOk => 'OK';
 
   @override
-  String get commonRetryAction => 'Reessayer';
+  String get commonRetryAction => 'Réessayer';
 
   @override
-  String get beneficiariesListTitle => 'Beneficiaires';
+  String get beneficiariesListTitle => 'Bénéficiaires';
 
   @override
   String get beneficiariesImportAction => 'Importer un CSV';
 
   @override
   String get beneficiariesEmptyState =>
-      'Aucun beneficiaire pour l\'instant. Ajoutez-en un ou importez un fichier CSV.';
+      'Aucun bénéficiaire pour l\'instant. Ajoutez-en un ou importez un fichier CSV.';
 
   @override
-  String get beneficiariesNewAction => 'Nouveau beneficiaire';
+  String get beneficiariesNewAction => 'Nouveau bénéficiaire';
 
   @override
   String get beneficiariesLoadError =>
-      'Un probleme est survenu lors du chargement des beneficiaires.';
+      'Un problème est survenu lors du chargement des bénéficiaires.';
 
   @override
   String get beneficiariesDeleteError =>
-      'Impossible de supprimer ce beneficiaire.';
+      'Impossible de supprimer ce bénéficiaire.';
 
   @override
-  String get beneficiariesDeleteConfirmTitle => 'Supprimer ce beneficiaire ?';
+  String get beneficiariesDeleteConfirmTitle => 'Supprimer ce bénéficiaire ?';
 
   @override
   String get beneficiariesDeleteConfirmBodyWithTicket =>
-      'Ce beneficiaire a deja un ticket genere. Le supprimer supprimera aussi ce ticket ; toute copie deja imprimee ou partagee deviendra invalide.';
+      'Ce bénéficiaire a déjà un ticket généré. Le supprimer supprimera aussi ce ticket ; toute copie déjà imprimée ou partagée deviendra invalide.';
 
   @override
-  String get beneficiaryFormTitleCreate => 'Nouveau beneficiaire';
+  String get beneficiaryFormTitleCreate => 'Nouveau bénéficiaire';
 
   @override
-  String get beneficiaryFormTitleEdit => 'Modifier le beneficiaire';
+  String get beneficiaryFormTitleEdit => 'Modifier le bénéficiaire';
 
   @override
   String get beneficiaryFormFieldNumberInvalid => 'Entrez un nombre';
@@ -200,21 +200,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get beneficiaryFormLoadError =>
-      'Impossible de charger ce beneficiaire.';
+      'Impossible de charger ce bénéficiaire.';
 
   @override
   String get beneficiaryFormSaveError =>
-      'Impossible d\'enregistrer ce beneficiaire.';
+      'Impossible d\'enregistrer ce bénéficiaire.';
 
   @override
-  String get beneficiaryFormEditConfirmTitle => 'Modifier ce beneficiaire ?';
+  String get beneficiaryFormEditConfirmTitle => 'Modifier ce bénéficiaire ?';
 
   @override
   String get beneficiaryFormEditConfirmBody =>
-      'Ce beneficiaire a deja un ticket genere. Le modifier peut rendre les informations du ticket incoherentes avec les donnees reelles.';
+      'Ce bénéficiaire a déjà un ticket généré. Le modifier peut rendre les informations du ticket incohérentes avec les données réelles.';
 
   @override
-  String get csvImportTitle => 'Importer des beneficiaires';
+  String get csvImportTitle => 'Importer des bénéficiaires';
 
   @override
   String get csvImportPickFileAction => 'Choisir un fichier CSV';
@@ -230,18 +230,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String csvImportResult(int imported, int skipped) {
-    return '$imported beneficiaires importes, $skipped ignores';
+    return '$imported bénéficiaires importés, $skipped ignorés';
   }
 
   @override
   String get csvImportPickError => 'Impossible de lire ce fichier CSV.';
 
   @override
-  String get csvImportSaveError => 'Impossible d\'importer les beneficiaires.';
+  String get csvImportSaveError => 'Impossible d\'importer les bénéficiaires.';
 
   @override
   String csvImportFieldsHint(String fields) {
-    return 'Vous pourrez associer les colonnes de votre fichier a : Nom, $fields';
+    return 'Vous pourrez associer les colonnes de votre fichier à : Nom, $fields';
   }
 
   @override
@@ -266,7 +266,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ticketsScreenTitle => 'Tickets';
 
   @override
-  String get ticketsTemplateLabel => 'Modele de ticket';
+  String get ticketsTemplateLabel => 'Modèle de ticket';
 
   @override
   String get ticketsTemplateCompact => 'Compact';
@@ -275,13 +275,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ticketsTemplateStandard => 'Standard';
 
   @override
-  String get ticketsTemplateElegant => 'Elegant';
+  String get ticketsTemplateElegant => 'Élégant';
 
   @override
-  String get ticketsGenerateAction => 'Generer les tickets';
+  String get ticketsGenerateAction => 'Générer les tickets';
 
   @override
-  String get ticketsGenerateGenericAction => 'Ajouter des tickets generiques';
+  String get ticketsGenerateGenericAction => 'Ajouter des tickets génériques';
 
   @override
   String get ticketsGenerateGenericDialogTitle => 'Combien de tickets ?';
@@ -298,29 +298,29 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tickets generiques ajoutes',
-      one: '1 ticket generique ajoute',
+      other: '$count tickets génériques ajoutés',
+      one: '1 ticket générique ajouté',
     );
     return '$_temp0';
   }
 
   @override
   String get ticketsGenerateGenericError =>
-      'Echec de l\'ajout des tickets generiques';
+      'Échec de l\'ajout des tickets génériques';
 
   @override
   String get ticketsGenerateNoBeneficiariesHint =>
-      'Ajoutez des beneficiaires avant de generer les tickets.';
+      'Ajoutez des bénéficiaires avant de générer les tickets.';
 
   @override
   String get ticketsGenerateAllDoneHint =>
-      'Tous les tickets ont deja ete generes.';
+      'Tous les tickets ont déjà été générés.';
 
   @override
   String get ticketsEmptyState => 'Aucun ticket pour l\'instant.';
 
   @override
-  String get ticketsCheckedInBadge => 'Present';
+  String get ticketsCheckedInBadge => 'Présent';
 
   @override
   String ticketsCheckInCount(int count) {
@@ -335,22 +335,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ticketsLoadError =>
-      'Un probleme est survenu lors du chargement des tickets.';
+      'Un problème est survenu lors du chargement des tickets.';
 
   @override
-  String get ticketsGenerateConfirmTitle => 'Generer les tickets ?';
+  String get ticketsGenerateConfirmTitle => 'Générer les tickets ?';
 
   @override
   String get ticketsGenerateConfirmBody =>
-      'Cette action verrouillera la modification des champs personnalises pour cet evenement. Cette action est irreversible.';
+      'Cette action verrouillera la modification des champs personnalisés pour cet événement. Cette action est irréversible.';
 
   @override
   String ticketsGeneratedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tickets crees',
-      one: '1 ticket cree',
+      other: '$count tickets créés',
+      one: '1 ticket créé',
     );
     return '$_temp0';
   }
@@ -362,14 +362,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ticketsExportError => 'Impossible d\'exporter les tickets.';
 
   @override
-  String get ticketsExportSuccess => 'Tickets exportes.';
+  String get ticketsExportSuccess => 'Tickets exportés.';
 
   @override
   String get ticketsTemplateUpdateError =>
-      'Impossible de changer le modele de ticket.';
+      'Impossible de changer le modèle de ticket.';
 
   @override
-  String get ticketsGenerateError => 'Impossible de generer les tickets.';
+  String get ticketsGenerateError => 'Impossible de générer les tickets.';
 
   @override
   String get ticketPreviewTitle => 'Ticket';
@@ -381,10 +381,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ticketPreviewShareError => 'Impossible de partager le ticket.';
 
   @override
-  String get ticketPreviewShareSuccess => 'Ticket partage.';
+  String get ticketPreviewShareSuccess => 'Ticket partagé.';
 
   @override
-  String get ticketPreviewGeneratedByLabel => 'Genere par';
+  String get ticketPreviewGeneratedByLabel => 'Généré par';
 
   @override
   String get checkinManualEntryLabel => 'Identifiant du ticket';
@@ -393,7 +393,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get checkinManualEntryAction => 'Enregistrer';
 
   @override
-  String get checkinScreenTitle => 'Controle de presence';
+  String get checkinScreenTitle => 'Contrôle de présence';
 
   @override
   String get checkinManualEntryToggleAction => 'Saisie manuelle';
@@ -403,12 +403,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String checkinCounterLabel(int checkedIn, int total) {
-    return '$checkedIn/$total arrives';
+    return '$checkedIn/$total arrivés';
   }
 
   @override
   String checkinAlreadyRecordedMessage(String time) {
-    return 'Deja enregistre a $time';
+    return 'Déjà enregistré à $time';
   }
 
   @override
@@ -416,7 +416,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get checkinUnexpectedError =>
-      'Un probleme est survenu lors de l\'enregistrement de la presence.';
+      'Un problème est survenu lors de l\'enregistrement de la présence.';
 
   @override
   String get checkinSkipAction => 'Passer';
@@ -428,13 +428,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get checkinHistoryTitle => 'Historique des passages';
 
   @override
-  String get checkinHistoryEmptyState => 'Aucun passage enregistre.';
+  String get checkinHistoryEmptyState => 'Aucun passage enregistré.';
 
   @override
   String get checkinHistoryLoadError => 'Impossible de charger l\'historique.';
 
   @override
-  String get settingsAction => 'Reglages';
+  String get settingsAction => 'Réglages';
 
   @override
   String get settingsImportAction => 'Importer une sauvegarde';
@@ -444,10 +444,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsImportConfirmBody =>
-      'Cette action remplacera toutes les donnees actuelles. Cette action est irreversible.';
+      'Cette action remplacera toutes les données actuelles. Cette action est irréversible.';
 
   @override
-  String get settingsScreenTitle => 'Reglages';
+  String get settingsScreenTitle => 'Réglages';
 
   @override
   String get settingsExportAction => 'Exporter la sauvegarde';
@@ -456,10 +456,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsExportError => 'Impossible d\'exporter la sauvegarde.';
 
   @override
-  String get settingsExportSuccess => 'Sauvegarde exportee.';
+  String get settingsExportSuccess => 'Sauvegarde exportée.';
 
   @override
-  String get settingsCheckinDelayLabel => 'Delai de confirmation check-in';
+  String get settingsCheckinDelayLabel => 'Délai de confirmation check-in';
 
   @override
   String get settingsLanguageLabel => 'Langue';
@@ -468,50 +468,50 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsLanguageAuto => 'Auto';
 
   @override
-  String get settingsLanguageFrench => 'Francais';
+  String get settingsLanguageFrench => 'Français';
 
   @override
   String get settingsLanguageEnglish => 'Anglais';
 
   @override
   String get settingsImportError =>
-      'Impossible d\'importer ce fichier. Verifiez qu\'il s\'agit bien d\'une sauvegarde DIF Pass valide.';
+      'Impossible d\'importer ce fichier. Vérifiez qu\'il s\'agit bien d\'une sauvegarde DIF Pass valide.';
 
   @override
   String get settingsAuditSectionTitle => 'Statistiques d\'utilisation';
 
   @override
   String get settingsAuditExplanation =>
-      'Enregistre localement les scans et les principales actions (creation d\'evenement, generation de tickets, import, sauvegarde) pour ameliorer l\'application plus tard. Aucun nom, aucune donnee personnelle. Reste sur cet appareil sauf si vous exportez le fichier vous-meme ou activez le partage ci-dessous. Desactivable et supprimable a tout moment.';
+      'Enregistre localement les scans et les principales actions (création d\'événement, génération de tickets, import, sauvegarde) pour améliorer l\'application plus tard. Aucun nom, aucune donnée personnelle. Reste sur cet appareil sauf si vous exportez le fichier vous-même ou activez le partage ci-dessous. Désactivable et supprimable à tout moment.';
 
   @override
   String get settingsAuditToggleLabel =>
       'Activer les statistiques d\'utilisation';
 
   @override
-  String get settingsAuditExportAction => 'Exporter les donnees d\'audit';
+  String get settingsAuditExportAction => 'Exporter les données d\'audit';
 
   @override
-  String get settingsAuditDeleteAction => 'Supprimer les donnees d\'audit';
+  String get settingsAuditDeleteAction => 'Supprimer les données d\'audit';
 
   @override
   String get settingsAuditDeleteConfirmTitle =>
-      'Supprimer les donnees d\'audit ?';
+      'Supprimer les données d\'audit ?';
 
   @override
   String get settingsAuditDeleteConfirmBody =>
-      'Cette action supprime definitivement le journal d\'utilisation enregistre sur cet appareil.';
+      'Cette action supprime définitivement le journal d\'utilisation enregistré sur cet appareil.';
 
   @override
-  String get settingsAuditDeleteSuccess => 'Donnees d\'audit supprimees';
+  String get settingsAuditDeleteSuccess => 'Données d\'audit supprimées';
 
   @override
   String get settingsAuditDeleteError =>
-      'Echec de la suppression des donnees d\'audit';
+      'Échec de la suppression des données d\'audit';
 
   @override
   String get settingsAuditExportError =>
-      'Echec de l\'export des donnees d\'audit';
+      'Échec de l\'export des données d\'audit';
 
   @override
   String get settingsAuditCloudToggleLabel =>
@@ -519,20 +519,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsAuditCloudExplanation =>
-      'En plus de rester sur cet appareil, ces memes evenements sont aussi envoyes a Google Analytics pour Firebase afin d\'ameliorer l\'application pour tous les utilisateurs. Google Analytics enregistre alors aussi automatiquement l\'ouverture de l\'application, les sessions, les ecrans et des informations sur l\'appareil. Utilise un identifiant d\'installation anonyme, jamais votre nom ou vos donnees. Necessite que les statistiques d\'utilisation ci-dessus soient activees. Desactivable a tout moment. La reinitialisation change l\'identifiant sur cet appareil sans effacer les donnees deja envoyees.';
+      'En plus de rester sur cet appareil, ces mêmes événements sont aussi envoyés à Google Analytics pour Firebase afin d\'améliorer l\'application pour tous les utilisateurs. Google Analytics enregistre alors aussi automatiquement l\'ouverture de l\'application, les sessions, les écrans et des informations sur l\'appareil. Utilise un identifiant d\'installation anonyme, jamais votre nom ou vos données. Nécessite que les statistiques d\'utilisation ci-dessus soient activées. Désactivable à tout moment. La réinitialisation change l\'identifiant sur cet appareil sans effacer les données déjà envoyées.';
 
   @override
   String get settingsAuditCloudDeleteAction =>
-      'Reinitialiser les statistiques cloud';
+      'Réinitialiser les statistiques cloud';
 
   @override
   String get settingsAuditCloudDeleteSuccess =>
-      'Identifiant statistique reinitialise';
+      'Identifiant statistique réinitialisé';
 
   @override
   String get settingsAuditCloudDeleteError =>
-      'Echec de la reinitialisation des statistiques cloud';
+      'Échec de la réinitialisation des statistiques cloud';
 
   @override
-  String get settingsPrivacyPolicy => 'Politique de confidentialite';
+  String get settingsPrivacyPolicy => 'Politique de confidentialité';
 }
