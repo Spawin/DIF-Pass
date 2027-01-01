@@ -17,6 +17,8 @@
 <meta property="og:image:alt" content="DIF Pass : un ticket, un passage. Même sans internet.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg">
+<link rel="alternate" hreflang="fr" href="https://dif-pass.web.app/">
+<link rel="alternate" hreflang="en" href="https://dif-pass.web.app/en/">
 <style>
   :root { --ink:#1B1F3B; --night:#151937; --paper:#F3F3FA; --indigo:#4F5FEC; --teal:#14705C; --amber:#8A5300; }
   * { box-sizing: border-box; }
@@ -87,6 +89,7 @@
   <i class="ticket" style="--x:90%;--t:13s;--d:8s" aria-hidden="true"></i>
   <div>
     <div class="text">
+      <p><a href="en/" lang="en" style="color:#fff">English</a></p>
       <img src="logo.svg" alt="DIF Pass">
       <h1>Un ticket, un passage. Même sans internet.</h1>
       <p>Créez des tickets ou des badges à code QR, puis contrôlez les passages avec un téléphone.
@@ -149,7 +152,7 @@
   </ol>
   <p>Un souci ou une idée ? <a href="mailto:contact.difpass@difcorporation.com?subject=Test%20DIF%20Pass">Écrivez-nous</a>.</p>
 </main>
-<footer>DIF Corporation &middot; <a href="privacy/">Politique de confidentialité</a> &middot; Les écrans présentés sont des illustrations.</footer>
+<footer><a href="en/" lang="en">English</a> &middot; DIF Corporation &middot; <a href="privacy/">Politique de confidentialité</a> &middot; Les écrans présentés sont des illustrations.</footer>
 <script>
 document.documentElement.classList.add('js');
 const seen = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: .15 });

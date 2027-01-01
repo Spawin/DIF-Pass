@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIF Pass - Tickets and entry check-in, even offline</title>
+<meta name="description" content="Create QR code tickets or badges and check people in with a phone, even without internet.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DIF Pass">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://dif-pass.web.app/en/">
+<meta property="og:title" content="DIF Pass - Tickets and entry check-in, even offline">
+<meta property="og:description" content="Create QR code tickets or badges and check people in with a phone, even without internet.">
+<meta property="og:image" content="https://dif-pass.web.app/preview-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DIF Pass: one ticket, one entry. Even offline.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg">
+<link rel="alternate" hreflang="fr" href="https://dif-pass.web.app/">
+<link rel="alternate" hreflang="en" href="https://dif-pass.web.app/en/">
+<style>
+  :root { --ink:#1B1F3B; --night:#151937; --paper:#F3F3FA; --indigo:#4F5FEC; --teal:#14705C; --amber:#8A5300; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; line-height:1.55; color:var(--ink); background:#fff; }
+  main, header > div, footer { max-width: 900px; margin: 0 auto; padding: 0 1rem; }
+  header { background: var(--paper); padding: 2rem 0; }
+  header > div { display:flex; flex-wrap:wrap; gap:2rem; align-items:center; }
+  header .text { flex: 1 1 320px; }
+  header img { width: 240px; max-width:100%; }
+  h1 { font-size: 2rem; line-height:1.2; }
+  h2 { margin-top: 3rem; }
+  .button { display:inline-block; padding:.7rem 1.2rem; border-radius:10px; background:var(--indigo); color:#fff; text-decoration:none; font-weight:600; margin:.25rem .5rem .25rem 0; }
+  .soon { background:#5d6072; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:1rem; padding:0; list-style:none; counter-reset:step; }
+  .cards > li, .case { background:var(--paper); border-radius:14px; padding:1rem 1.25rem; }
+  .steps > li { counter-increment:step; }
+  .steps > li::before { content:counter(step); display:inline-grid; place-items:center; width:2rem; height:2rem; border-radius:50%; background:var(--night); color:#fff; font-weight:700; }
+  .case { margin-bottom:1rem; }
+  .tag { font-size:.8rem; font-weight:700; color:var(--amber); text-transform:uppercase; }
+  /* phone mock-up: one ticket scanned, then scanned again */
+  .phone { width:230px; height:400px; border:10px solid var(--night); border-radius:32px; background:#0d0f22; position:relative; overflow:hidden; margin:0 auto; }
+  .qr { position:absolute; left:50%; top:45%; width:136px; height:136px; margin:-68px 0 0 -68px; background:#fff; fill:#000; }
+  .line { position:absolute; left:25px; right:25px; height:3px; background:#5E6DF6; top:25%; animation: scan 2s ease-in-out infinite alternate; }
+  .msg { position:absolute; left:8px; right:8px; bottom:12px; padding:.6rem; border-radius:10px; color:#fff; text-align:center; font-weight:700; font-size:.9rem; }
+  .ok { background:var(--teal); animation: first 8s infinite; }
+  .dup { background:var(--amber); opacity:0; animation: second 8s infinite; }
+  @keyframes scan { to { top:66%; } }
+  @keyframes first { 0%,15%,50%,100% { opacity:0 } 20%,45% { opacity:1 } }
+  @keyframes second { 0%,60%,95%,100% { opacity:0 } 65%,90% { opacity:1 } }
+  @media (prefers-reduced-motion: reduce) { *, *::after { animation:none !important; transition:none !important; } .ticket { display:none; } .js .reveal { opacity:1; transform:none; } }
+  /* motion */
+  header { background:linear-gradient(120deg,#151937,#2A337E,#4F5FEC,#151937); background-size:300% 300%; animation: sky 14s ease infinite; color:#fff; overflow:hidden; position:relative; }
+  header > div { position:relative; z-index:1; }
+  header img { background:#fff; border-radius:14px; padding:.5rem .8rem; }
+  h1 { animation: rise .8s both; }
+  .phone { animation: float 5s ease-in-out infinite; box-shadow:0 30px 60px rgba(0,0,0,.45); }
+  .ticket { position:absolute; width:90px; height:46px; border-radius:8px; background:rgba(255,255,255,.14); border-right:14px dashed rgba(255,255,255,.3); left:var(--x); bottom:-60px; animation: fly var(--t) linear var(--d) infinite; }
+  .js .reveal { opacity:0; transform:translateY(40px); transition:opacity .7s, transform .7s; }
+  .js .reveal.in { opacity:1; transform:none; }
+  .cards > li { transition: transform .25s, box-shadow .25s; }
+  .cards > li:hover { transform:translateY(-8px); box-shadow:0 14px 30px rgba(27,31,59,.18); }
+  .button { transition: transform .2s; }
+  a.button:hover { transform:scale(1.06); }
+  .pulse { animation: pulse 2s infinite; }
+  /* one small scene per example */
+  .stage { display:flex; gap:.6rem; align-items:center; min-height:52px; margin-top:.5rem; flex-wrap:wrap; }
+  .person { width:40px; height:40px; border-radius:50%; background:#c9cbe0; position:relative; }
+  .in .person::after { content:"\2713"; position:absolute; inset:0; border-radius:50%; background:var(--teal); color:#fff; display:grid; place-items:center; font-weight:700; animation: check 6s var(--d) infinite both; }
+  .chip { padding:.4rem .8rem; border-radius:999px; color:#fff; font-weight:700; font-size:.9rem; }
+  .in .chip { animation: pop 6s var(--d) infinite both; }
+  @keyframes sky { 50% { background-position:100% 100% } }
+  @keyframes rise { from { opacity:0; transform:translateY(30px) } }
+  @keyframes float { 50% { transform:translateY(-14px) rotate(1.5deg) } }
+  @keyframes fly { to { transform:translateY(-640px) rotate(200deg); opacity:0 } }
+  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(94,109,246,.7) } 80%,100% { box-shadow:0 0 0 14px rgba(94,109,246,0) } }
+  @keyframes check { 0% { transform:scale(0) } 8%,85% { transform:scale(1) } 95%,100% { transform:scale(0) } }
+  @keyframes pop { 0% { transform:scale(0) } 6% { transform:scale(1.2) } 10%,85% { transform:scale(1) } 95%,100% { transform:scale(0) } }
+  footer { padding:2rem 1rem; font-size:.9rem; }
+  a { color: var(--indigo); }
+</style>
+</head>
+<body>
+<header>
+  <i class="ticket" style="--x:6%;--t:11s;--d:0s" aria-hidden="true"></i>
+  <i class="ticket" style="--x:30%;--t:15s;--d:3s" aria-hidden="true"></i>
+  <i class="ticket" style="--x:52%;--t:12s;--d:6s" aria-hidden="true"></i>
+  <i class="ticket" style="--x:71%;--t:17s;--d:1s" aria-hidden="true"></i>
+  <i class="ticket" style="--x:90%;--t:13s;--d:8s" aria-hidden="true"></i>
+  <div>
+    <div class="text">
+      <p><a href="../" lang="fr" style="color:#fff">Français</a></p>
+      <img src="../logo.svg" alt="DIF Pass">
+      <h1>One ticket, one entry. Even offline.</h1>
+      <p>Create QR code tickets or badges, then check people in with a phone.
+      No account to create, and your lists stay on your device.</p>
+      <span class="button soon">Coming soon to Google Play</span>
+      <a class="button pulse" href="#testers">Become a tester</a>
+    </div>
+    <div class="phone" role="img" aria-label="Animation: a ticket is scanned and accepted, then flagged as already checked in the second time">
+      <svg class="qr" viewBox="-1 -1 23 23" shape-rendering="crispEdges"><path d="M0 8h1v1h-1zM0 9h1v1h-1zM0 11h1v1h-1zM1 8h1v1h-1zM1 9h1v1h-1zM1 11h1v1h-1zM1 12h1v1h-1zM2 8h1v1h-1zM2 9h1v1h-1zM2 10h1v1h-1zM2 12h1v1h-1zM3 8h1v1h-1zM3 12h1v1h-1zM4 9h1v1h-1zM4 11h1v1h-1zM4 12h1v1h-1zM5 8h1v1h-1zM5 9h1v1h-1zM5 11h1v1h-1zM6 9h1v1h-1zM6 11h1v1h-1zM6 12h1v1h-1zM7 8h1v1h-1zM7 10h1v1h-1zM7 11h1v1h-1zM8 0h1v1h-1zM8 1h1v1h-1zM8 4h1v1h-1zM8 9h1v1h-1zM8 11h1v1h-1zM8 12h1v1h-1zM8 14h1v1h-1zM8 16h1v1h-1zM9 0h1v1h-1zM9 4h1v1h-1zM9 7h1v1h-1zM9 9h1v1h-1zM9 14h1v1h-1zM9 15h1v1h-1zM9 17h1v1h-1zM9 18h1v1h-1zM9 19h1v1h-1zM9 20h1v1h-1zM10 0h1v1h-1zM10 2h1v1h-1zM10 3h1v1h-1zM10 4h1v1h-1zM10 6h1v1h-1zM10 7h1v1h-1zM10 12h1v1h-1zM10 13h1v1h-1zM10 14h1v1h-1zM10 17h1v1h-1zM10 18h1v1h-1zM10 19h1v1h-1zM10 20h1v1h-1zM11 2h1v1h-1zM11 3h1v1h-1zM11 4h1v1h-1zM11 5h1v1h-1zM11 12h1v1h-1zM11 17h1v1h-1zM11 18h1v1h-1zM11 19h1v1h-1zM12 0h1v1h-1zM12 1h1v1h-1zM12 2h1v1h-1zM12 3h1v1h-1zM12 4h1v1h-1zM12 5h1v1h-1zM12 6h1v1h-1zM12 7h1v1h-1zM12 8h1v1h-1zM12 9h1v1h-1zM12 10h1v1h-1zM12 13h1v1h-1zM12 14h1v1h-1zM12 15h1v1h-1zM12 16h1v1h-1zM12 17h1v1h-1zM12 20h1v1h-1zM13 9h1v1h-1zM13 10h1v1h-1zM13 11h1v1h-1zM13 12h1v1h-1zM13 14h1v1h-1zM13 15h1v1h-1zM13 18h1v1h-1zM13 20h1v1h-1zM14 12h1v1h-1zM14 13h1v1h-1zM14 14h1v1h-1zM14 18h1v1h-1zM14 19h1v1h-1zM15 13h1v1h-1zM15 15h1v1h-1zM15 16h1v1h-1zM15 17h1v1h-1zM15 18h1v1h-1zM15 19h1v1h-1zM16 9h1v1h-1zM16 13h1v1h-1zM16 14h1v1h-1zM16 15h1v1h-1zM16 16h1v1h-1zM16 17h1v1h-1zM17 8h1v1h-1zM17 11h1v1h-1zM17 16h1v1h-1zM17 17h1v1h-1zM17 19h1v1h-1zM18 9h1v1h-1zM18 10h1v1h-1zM18 13h1v1h-1zM18 14h1v1h-1zM18 15h1v1h-1zM18 18h1v1h-1zM19 9h1v1h-1zM19 11h1v1h-1zM19 12h1v1h-1zM19 17h1v1h-1zM19 20h1v1h-1zM20 8h1v1h-1zM20 9h1v1h-1zM20 10h1v1h-1zM20 12h1v1h-1zM20 13h1v1h-1zM20 14h1v1h-1zM20 16h1v1h-1zM20 17h1v1h-1zM20 20h1v1h-1zM0 0h7v7h-7zM1 1v5h5v-5zM2 2h3v3h-3zM14 0h7v7h-7zM15 1v5h5v-5zM16 2h3v3h-3zM0 14h7v7h-7zM1 15v5h5v-5zM2 16h3v3h-3z"/></svg><div class="line"></div>
+      <div class="msg ok">&#10003; Checked in</div>
+      <div class="msg dup">Already checked in at 12:04</div>
+    </div>
+  </div>
+</header>
+<main>
+  <h2 class="reveal">How it works</h2>
+  <ol class="cards steps">
+    <li class="reveal"><h3>Create the event</h3><p>“New event”: name, date, place, logo, and the presence mode (“Simple presence” or “Multiple entries”).</p></li>
+    <li class="reveal"><h3>Add people</h3><p>One by one, or all at once with “Import CSV” from a spreadsheet.</p></li>
+    <li class="reveal"><h3>Hand out tickets</h3><p>“Generate tickets”, then share them one by one or use “Export tickets” to get a PDF to print.</p></li>
+    <li class="reveal"><h3>Check in</h3><p>“Scan tickets”: scan the QR code, or type a name or ticket ID. The counter and the history update.</p></li>
+  </ol>
+
+  <h2 class="reveal">Three examples</h2>
+  <article class="case reveal">
+    <h3>Badges at a meeting or reception</h3>
+    <p>Import the guest list, print the badges, scan on arrival. You see how many people have arrived.
+    With “Multiple entries”, comings and goings are recorded too.</p>
+    <div class="stage" aria-hidden="true"><span class="person" style="--d:0.0s"></span><span class="person" style="--d:0.6s"></span><span class="person" style="--d:1.2s"></span><span class="person" style="--d:1.7999999999999998s"></span><span class="person" style="--d:2.4s"></span><span class="person" style="--d:3.0s"></span></div>
+  </article>
+  <article class="case reveal">
+    <h3>Handing out donations</h3>
+    <p>One ticket per beneficiary, in “Simple presence” mode. The second time, the app shows
+    “Already checked in” with the time: nobody is served twice.</p>
+    <div class="stage" aria-hidden="true"><span class="person" style="--d:0s"></span><span class="chip ok2" style="--d:.5s;background:var(--teal)">Served</span><span class="chip" style="--d:2.5s;background:var(--amber)">Already checked in</span></div>
+  </article>
+  <article class="case reveal">
+    <h3>Serving meals at a canteen</h3>
+    <p>Create one event for the meal, with one ticket per person (or generic tickets, without names), in “Simple presence” mode.</p>
+    <p><span class="tag">Planned</span> Resetting the counters, to reuse the same ticket every day.
+    For now, each meal needs a new event and new tickets.</p>
+    <div class="stage" aria-hidden="true"><span class="person" style="--d:0.0s"></span><span class="person" style="--d:0.5s"></span><span class="person" style="--d:1.0s"></span><span class="person" style="--d:1.5s"></span><span class="chip" style="--d:2s;background:var(--indigo)">4 meals served</span></div>
+  </article>
+
+  <h2 class="reveal">Good to know</h2>
+  <ul>
+    <li><strong>For now</strong>, check-in runs on a single phone: devices do not sync with each other.
+    <span class="tag">Planned</span> Sync between several devices, including without internet.</li>
+    <li>Remember to export a backup from the settings: uninstalling the app erases its data.</li>
+  </ul>
+
+  <h2 id="testers" class="reveal">Become a tester</h2>
+  <p>Anyone can join: you only need an Android phone and a Google account.
+  Stay enrolled for at least 14 days in a row, and tell us what is missing.</p>
+  <ol class="cards steps">
+    <li class="reveal"><h3>Join the group</h3><p>With the Google account on your phone.</p>
+      <a class="button" href="https://groups.google.com/g/difpass-testeurs">1. Join</a></li>
+    <li class="reveal"><h3>Turn on testing</h3><p>Accept the invitation, then install DIF Pass from Google Play.</p>
+      <a class="button" href="https://play.google.com/apps/testing/com.difcorporation.difpass">2. Become a tester</a></li>
+  </ol>
+  <p>A problem or an idea? <a href="mailto:contact.difpass@difcorporation.com?subject=DIF%20Pass%20test">Write to us</a>.</p>
+</main>
+<footer><a href="../" lang="fr">Français</a> &middot; DIF Corporation &middot; <a href="privacy/">Privacy policy</a> &middot; Screens shown are illustrations.</footer>
+<script>
+document.documentElement.classList.add('js');
+const seen = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: .15 });
+document.querySelectorAll('.reveal').forEach(el => seen.observe(el));
+</script>
+</body>
+</html>
