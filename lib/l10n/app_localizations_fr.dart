@@ -374,6 +374,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ticketsExportError => 'Impossible d\'exporter les tickets.';
 
   @override
+  String get ticketsShareAction => 'Partager en PDF';
+
+  @override
+  String get ticketsPrintAction => 'Imprimer';
+
+  @override
+  String get ticketsShowDateLabel => 'Date et lieu sur le ticket';
+
+  @override
+  String get customFieldTypeText => 'Texte';
+
+  @override
+  String get customFieldTypeNumber => 'Nombre';
+
+  @override
   String get ticketsExportSuccess => 'Tickets exportés.';
 
   @override

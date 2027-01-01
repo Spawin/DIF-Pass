@@ -86,18 +86,22 @@ class _TicketsScreenState extends ConsumerState<TicketsScreen> {
           error: (_, _) => Text(l10n.ticketsScreenTitle),
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.print_outlined),
+          PopupMenuButton<bool>(
+            icon: const Icon(Icons.share_outlined),
             tooltip: l10n.ticketsExportAction,
-            onPressed: canExport
-                ? () => _exportAllTickets(
-                      context,
-                      event,
-                      tickets,
-                      beneficiariesById,
-                      customFields,
-                    )
-                : null,
+            enabled: canExport,
+            onSelected: (share) => _exportAllTickets(
+              context,
+              event!,
+              tickets,
+              beneficiariesById,
+              customFields,
+              share: share,
+            ),
+            itemBuilder: (context) => [
+              PopupMenuItem(value: true, child: Text(l10n.ticketsShareAction)),
+              PopupMenuItem(value: false, child: Text(l10n.ticketsPrintAction)),
+            ],
           ),
         ],
       ),
@@ -169,6 +173,29 @@ class _TicketsScreenState extends ConsumerState<TicketsScreen> {
                             }
                           },
                         ),
+                      ),
+                    if (event != null)
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        dense: true,
+                        title: Text(l10n.ticketsShowDateLabel),
+                        value: event.showDateOnTicket,
+                        onChanged: (show) async {
+                          final messenger = ScaffoldMessenger.of(context);
+                          try {
+                            await ref
+                                .read(eventRepositoryProvider)
+                                .updateShowDateOnTicket(eventId, show);
+                            ref.invalidate(eventProvider(eventId));
+                          } catch (e) {
+                            if (!context.mounted) return;
+                            messenger.showSnackBar(
+                              SnackBar(
+                                content: Text(l10n.ticketsTemplateUpdateError),
+                              ),
+                            );
+                          }
+                        },
                       ),
                     if (event != null)
                       TextButton.icon(
@@ -385,8 +412,9 @@ class _TicketsScreenState extends ConsumerState<TicketsScreen> {
     Event event,
     List<Ticket> tickets,
     Map<int, Beneficiary> beneficiariesById,
-    List<CustomField> customFields,
-  ) async {
+    List<CustomField> customFields, {
+    required bool share,
+  }) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
     try {
@@ -397,11 +425,15 @@ class _TicketsScreenState extends ConsumerState<TicketsScreen> {
         customFields: customFields,
         generatedByLabel: l10n.ticketPreviewGeneratedByLabel,
         appName: l10n.appTitle,
+        locale: l10n.localeName,
       );
-      final success = await Printing.layoutPdf(
-        onLayout: (format) async => bytes,
-        name: ticketFileName(event.name, 'tickets'),
-      );
+      final name = ticketFileName(event.name, 'tickets');
+      final success = share
+          ? await Printing.sharePdf(bytes: bytes, filename: '$name.pdf')
+          : await Printing.layoutPdf(
+              onLayout: (format) async => bytes,
+              name: name,
+            );
       if (!context.mounted || !success) return;
       HapticFeedback.lightImpact();
       messenger.showSnackBar(

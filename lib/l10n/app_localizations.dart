@@ -728,6 +728,36 @@ abstract class AppLocalizations {
   /// **'Could not export the tickets.'**
   String get ticketsExportError;
 
+  /// No description provided for @ticketsShareAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Share as PDF'**
+  String get ticketsShareAction;
+
+  /// No description provided for @ticketsPrintAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get ticketsPrintAction;
+
+  /// No description provided for @ticketsShowDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date and place on the ticket'**
+  String get ticketsShowDateLabel;
+
+  /// No description provided for @customFieldTypeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get customFieldTypeText;
+
+  /// No description provided for @customFieldTypeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get customFieldTypeNumber;
+
   /// No description provided for @ticketsExportSuccess.
   ///
   /// In en, this message translates to:

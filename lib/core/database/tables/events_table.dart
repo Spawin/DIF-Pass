@@ -18,6 +18,8 @@ class Events extends Table {
   // Drift's textEnum<T>() sugar, same reasoning as presenceMode above.
   TextColumn get ticketTemplate =>
       text().withDefault(const Constant('standard'))();
+  BoolColumn get showDateOnTicket =>
+      boolean().withDefault(const Constant(false))();
   DateTimeColumn get archivedAt => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 

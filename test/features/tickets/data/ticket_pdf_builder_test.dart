@@ -56,6 +56,25 @@ final _testPhotoBytes = base64Decode(
 );
 
 void main() {
+  test('shows date and place only when the event asks for it', () {
+    Event event({required bool show, String? location}) => Event(
+          id: 1,
+          shortCode: 'EVT',
+          name: 'Gala',
+          date: DateTime(2027, 3, 12),
+          location: location,
+          presenceMode: PresenceMode.simple,
+          showDateOnTicket: show,
+          createdAt: DateTime(2027),
+        );
+    expect(ticketDateLine(event(show: false, location: 'Salle A')), isNull);
+    expect(ticketDateLine(event(show: true)), 'March 12, 2027');
+    expect(
+      ticketDateLine(event(show: true, location: 'Salle A')),
+      'March 12, 2027 · Salle A',
+    );
+  });
+
   test('file names carry the event name as a slug', () {
     expect(ticketFileName("Gala de l'école", '0004'), 'gala-de-l-ecole-0004');
     expect(ticketFileName('  ', 'tickets'), 'tickets');

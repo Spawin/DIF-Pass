@@ -13,6 +13,7 @@ class Event {
     this.logo,
     required this.presenceMode,
     this.ticketTemplate = TicketTemplate.standard,
+    this.showDateOnTicket = false,
     this.archivedAt,
     required this.createdAt,
     this.syncId,
@@ -26,6 +27,7 @@ class Event {
   final Uint8List? logo;
   final PresenceMode presenceMode;
   final TicketTemplate ticketTemplate;
+  final bool showDateOnTicket;
   final DateTime? archivedAt;
   final DateTime createdAt;
 

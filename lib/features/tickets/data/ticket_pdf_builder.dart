@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -80,9 +81,20 @@ List<String> visibleFieldLines(
   ];
 }
 
+/// "12 mars 2027 · Salle des fêtes", or null if the event does not show it.
+String? ticketDateLine(Event event, [String? locale]) {
+  if (!event.showDateOnTicket) return null;
+  final location = event.location?.trim() ?? '';
+  return [
+    DateFormat.yMMMMd(locale).format(event.date),
+    if (location.isNotEmpty) location,
+  ].join(' · ');
+}
+
 pw.Widget _ticketCardPdf({
   required TicketTemplate template,
   required String eventName,
+  String? dateLine,
   Uint8List? eventLogo,
   required String beneficiaryName,
   Uint8List? beneficiaryPhoto,
@@ -150,6 +162,15 @@ pw.Widget _ticketCardPdf({
           ),
           textAlign: pw.TextAlign.center,
         ),
+        if (dateLine != null)
+          pw.Text(
+            dateLine,
+            style: pw.TextStyle(
+              fontSize: isCompact ? 6 : 8,
+              color: PdfColors.grey700,
+            ),
+            textAlign: pw.TextAlign.center,
+          ),
         // Room for the badge, which sticks out above the QR frame.
         pw.SizedBox(height: (badgeSizeMm * 0.6 + 1) * PdfPageFormat.mm),
         pw.Stack(
@@ -250,6 +271,7 @@ Future<pw.Document> buildSingleTicketDocument({
   required List<CustomField> customFields,
   required String generatedByLabel,
   required String appName,
+  String? locale,
 }) async {
   final sansFont = await _loadFont('assets/fonts/IBMPlexSans-Variable.ttf');
   final monoFont = await _loadFont('assets/fonts/IBMPlexMono-Regular.ttf');
@@ -270,6 +292,7 @@ Future<pw.Document> buildSingleTicketDocument({
       build: (context) => _ticketCardPdf(
           template: event.ticketTemplate,
           eventName: event.name,
+          dateLine: ticketDateLine(event, locale),
           eventLogo: event.logo,
           beneficiaryName: beneficiary.name,
           beneficiaryPhoto: beneficiary.photo,
@@ -293,6 +316,7 @@ Future<Uint8List> buildSingleTicketPdf({
   required List<CustomField> customFields,
   required String generatedByLabel,
   required String appName,
+  String? locale,
 }) async {
   final doc = await buildSingleTicketDocument(
     event: event,
@@ -301,6 +325,7 @@ Future<Uint8List> buildSingleTicketPdf({
     customFields: customFields,
     generatedByLabel: generatedByLabel,
     appName: appName,
+    locale: locale,
   );
   return doc.save();
 }
@@ -312,6 +337,7 @@ Future<pw.Document> buildEventTicketsDocument({
   required List<CustomField> customFields,
   required String generatedByLabel,
   required String appName,
+  String? locale,
 }) async {
   final sansFont = await _loadFont('assets/fonts/IBMPlexSans-Variable.ttf');
   final monoFont = await _loadFont('assets/fonts/IBMPlexMono-Regular.ttf');
@@ -333,6 +359,7 @@ Future<pw.Document> buildEventTicketsDocument({
                 _ticketCardPdf(
                   template: event.ticketTemplate,
                   eventName: event.name,
+                  dateLine: ticketDateLine(event, locale),
                   eventLogo: event.logo,
                   beneficiaryName:
                       beneficiariesById[ticket.beneficiaryId]!.name,
@@ -363,6 +390,7 @@ Future<Uint8List> buildEventTicketsPdf({
   required List<CustomField> customFields,
   required String generatedByLabel,
   required String appName,
+  String? locale,
 }) async {
   final doc = await buildEventTicketsDocument(
     event: event,
@@ -371,6 +399,7 @@ Future<Uint8List> buildEventTicketsPdf({
     customFields: customFields,
     generatedByLabel: generatedByLabel,
     appName: appName,
+    locale: locale,
   );
   return doc.save();
 }

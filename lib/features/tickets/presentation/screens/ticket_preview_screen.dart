@@ -106,6 +106,7 @@ class TicketPreviewScreen extends ConsumerWidget {
         customFields: customFields,
         generatedByLabel: l10n.ticketPreviewGeneratedByLabel,
         appName: l10n.appTitle,
+        locale: l10n.localeName,
       );
       final shared = await Printing.sharePdf(
         bytes: bytes,

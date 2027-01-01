@@ -334,6 +334,7 @@ void main() {
 
     final events = await db.select(db.events).get();
     expect(events.single.syncId, 'e1');
+    expect(events.single.showDateOnTicket, isFalse);
 
     final indexNames = (await db
             .customSelect(

@@ -33,6 +33,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
   PresenceMode _presenceMode = PresenceMode.simple;
   Uint8List? _logo;
   TicketTemplate _ticketTemplate = TicketTemplate.standard;
+  bool _showDateOnTicket = false;
   String _shortCode = '';
   final List<NewCustomField> _customFields = [];
   final List<int> _customFieldKeys = [];
@@ -68,6 +69,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
         _presenceMode = event.presenceMode;
         _logo = event.logo;
         _ticketTemplate = event.ticketTemplate;
+        _showDateOnTicket = event.showDateOnTicket;
         _shortCode = event.shortCode;
         _customFields
           ..clear()
@@ -154,9 +156,11 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
       shortCode: _shortCode,
       name: _nameController.text.trim(),
       date: _date,
+      location: _locationController.text,
       logo: _logo,
       presenceMode: _presenceMode,
       ticketTemplate: _ticketTemplate,
+      showDateOnTicket: _showDateOnTicket,
       createdAt: _date,
     );
     showSampleTicket(

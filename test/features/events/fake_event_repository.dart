@@ -180,6 +180,27 @@ class FakeEventRepository implements EventRepository {
       logo: existing.logo,
       presenceMode: existing.presenceMode,
       ticketTemplate: template,
+      showDateOnTicket: existing.showDateOnTicket,
+      archivedAt: existing.archivedAt,
+      createdAt: existing.createdAt,
+    );
+    _emit();
+  }
+
+  @override
+  Future<void> updateShowDateOnTicket(int eventId, bool show) async {
+    final index = _events.indexWhere((e) => e.id == eventId);
+    final existing = _events[index];
+    _events[index] = Event(
+      id: existing.id,
+      shortCode: existing.shortCode,
+      name: existing.name,
+      date: existing.date,
+      location: existing.location,
+      logo: existing.logo,
+      presenceMode: existing.presenceMode,
+      ticketTemplate: existing.ticketTemplate,
+      showDateOnTicket: show,
       archivedAt: existing.archivedAt,
       createdAt: existing.createdAt,
     );

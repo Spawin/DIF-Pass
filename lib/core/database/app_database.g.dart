@@ -93,6 +93,21 @@ class $EventsTable extends Events with TableInfo<$EventsTable, EventEntity> {
     requiredDuringInsert: false,
     defaultValue: const Constant('standard'),
   );
+  static const VerificationMeta _showDateOnTicketMeta = const VerificationMeta(
+    'showDateOnTicket',
+  );
+  @override
+  late final GeneratedColumn<bool> showDateOnTicket = GeneratedColumn<bool>(
+    'show_date_on_ticket',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("show_date_on_ticket" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _archivedAtMeta = const VerificationMeta(
     'archivedAt',
   );
@@ -136,6 +151,7 @@ class $EventsTable extends Events with TableInfo<$EventsTable, EventEntity> {
     logo,
     presenceMode,
     ticketTemplate,
+    showDateOnTicket,
     archivedAt,
     createdAt,
     syncId,
@@ -211,6 +227,15 @@ class $EventsTable extends Events with TableInfo<$EventsTable, EventEntity> {
         ),
       );
     }
+    if (data.containsKey('show_date_on_ticket')) {
+      context.handle(
+        _showDateOnTicketMeta,
+        showDateOnTicket.isAcceptableOrUnknown(
+          data['show_date_on_ticket']!,
+          _showDateOnTicketMeta,
+        ),
+      );
+    }
     if (data.containsKey('archived_at')) {
       context.handle(
         _archivedAtMeta,
@@ -270,6 +295,10 @@ class $EventsTable extends Events with TableInfo<$EventsTable, EventEntity> {
         DriftSqlType.string,
         data['${effectivePrefix}ticket_template'],
       )!,
+      showDateOnTicket: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}show_date_on_ticket'],
+      )!,
       archivedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}archived_at'],
@@ -300,6 +329,7 @@ class EventEntity extends DataClass implements Insertable<EventEntity> {
   final Uint8List? logo;
   final String presenceMode;
   final String ticketTemplate;
+  final bool showDateOnTicket;
   final DateTime? archivedAt;
   final DateTime createdAt;
   final String? syncId;
@@ -312,6 +342,7 @@ class EventEntity extends DataClass implements Insertable<EventEntity> {
     this.logo,
     required this.presenceMode,
     required this.ticketTemplate,
+    required this.showDateOnTicket,
     this.archivedAt,
     required this.createdAt,
     this.syncId,
@@ -331,6 +362,7 @@ class EventEntity extends DataClass implements Insertable<EventEntity> {
     }
     map['presence_mode'] = Variable<String>(presenceMode);
     map['ticket_template'] = Variable<String>(ticketTemplate);
+    map['show_date_on_ticket'] = Variable<bool>(showDateOnTicket);
     if (!nullToAbsent || archivedAt != null) {
       map['archived_at'] = Variable<DateTime>(archivedAt);
     }
@@ -353,6 +385,7 @@ class EventEntity extends DataClass implements Insertable<EventEntity> {
       logo: logo == null && nullToAbsent ? const Value.absent() : Value(logo),
       presenceMode: Value(presenceMode),
       ticketTemplate: Value(ticketTemplate),
+      showDateOnTicket: Value(showDateOnTicket),
       archivedAt: archivedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(archivedAt),
@@ -377,6 +410,7 @@ class EventEntity extends DataClass implements Insertable<EventEntity> {
       logo: serializer.fromJson<Uint8List?>(json['logo']),
       presenceMode: serializer.fromJson<String>(json['presenceMode']),
       ticketTemplate: serializer.fromJson<String>(json['ticketTemplate']),
+      showDateOnTicket: serializer.fromJson<bool>(json['showDateOnTicket']),
       archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       syncId: serializer.fromJson<String?>(json['syncId']),
@@ -394,6 +428,7 @@ class EventEntity extends DataClass implements Insertable<EventEntity> {
       'logo': serializer.toJson<Uint8List?>(logo),
       'presenceMode': serializer.toJson<String>(presenceMode),
       'ticketTemplate': serializer.toJson<String>(ticketTemplate),
+      'showDateOnTicket': serializer.toJson<bool>(showDateOnTicket),
       'archivedAt': serializer.toJson<DateTime?>(archivedAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'syncId': serializer.toJson<String?>(syncId),
@@ -409,6 +444,7 @@ class EventEntity extends DataClass implements Insertable<EventEntity> {
     Value<Uint8List?> logo = const Value.absent(),
     String? presenceMode,
     String? ticketTemplate,
+    bool? showDateOnTicket,
     Value<DateTime?> archivedAt = const Value.absent(),
     DateTime? createdAt,
     Value<String?> syncId = const Value.absent(),
@@ -421,6 +457,7 @@ class EventEntity extends DataClass implements Insertable<EventEntity> {
     logo: logo.present ? logo.value : this.logo,
     presenceMode: presenceMode ?? this.presenceMode,
     ticketTemplate: ticketTemplate ?? this.ticketTemplate,
+    showDateOnTicket: showDateOnTicket ?? this.showDateOnTicket,
     archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
     createdAt: createdAt ?? this.createdAt,
     syncId: syncId.present ? syncId.value : this.syncId,
@@ -439,6 +476,9 @@ class EventEntity extends DataClass implements Insertable<EventEntity> {
       ticketTemplate: data.ticketTemplate.present
           ? data.ticketTemplate.value
           : this.ticketTemplate,
+      showDateOnTicket: data.showDateOnTicket.present
+          ? data.showDateOnTicket.value
+          : this.showDateOnTicket,
       archivedAt: data.archivedAt.present
           ? data.archivedAt.value
           : this.archivedAt,
@@ -458,6 +498,7 @@ class EventEntity extends DataClass implements Insertable<EventEntity> {
           ..write('logo: $logo, ')
           ..write('presenceMode: $presenceMode, ')
           ..write('ticketTemplate: $ticketTemplate, ')
+          ..write('showDateOnTicket: $showDateOnTicket, ')
           ..write('archivedAt: $archivedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('syncId: $syncId')
@@ -475,6 +516,7 @@ class EventEntity extends DataClass implements Insertable<EventEntity> {
     $driftBlobEquality.hash(logo),
     presenceMode,
     ticketTemplate,
+    showDateOnTicket,
     archivedAt,
     createdAt,
     syncId,
@@ -491,6 +533,7 @@ class EventEntity extends DataClass implements Insertable<EventEntity> {
           $driftBlobEquality.equals(other.logo, this.logo) &&
           other.presenceMode == this.presenceMode &&
           other.ticketTemplate == this.ticketTemplate &&
+          other.showDateOnTicket == this.showDateOnTicket &&
           other.archivedAt == this.archivedAt &&
           other.createdAt == this.createdAt &&
           other.syncId == this.syncId);
@@ -505,6 +548,7 @@ class EventsCompanion extends UpdateCompanion<EventEntity> {
   final Value<Uint8List?> logo;
   final Value<String> presenceMode;
   final Value<String> ticketTemplate;
+  final Value<bool> showDateOnTicket;
   final Value<DateTime?> archivedAt;
   final Value<DateTime> createdAt;
   final Value<String?> syncId;
@@ -517,6 +561,7 @@ class EventsCompanion extends UpdateCompanion<EventEntity> {
     this.logo = const Value.absent(),
     this.presenceMode = const Value.absent(),
     this.ticketTemplate = const Value.absent(),
+    this.showDateOnTicket = const Value.absent(),
     this.archivedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.syncId = const Value.absent(),
@@ -530,6 +575,7 @@ class EventsCompanion extends UpdateCompanion<EventEntity> {
     this.logo = const Value.absent(),
     required String presenceMode,
     this.ticketTemplate = const Value.absent(),
+    this.showDateOnTicket = const Value.absent(),
     this.archivedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.syncId = const Value.absent(),
@@ -546,6 +592,7 @@ class EventsCompanion extends UpdateCompanion<EventEntity> {
     Expression<Uint8List>? logo,
     Expression<String>? presenceMode,
     Expression<String>? ticketTemplate,
+    Expression<bool>? showDateOnTicket,
     Expression<DateTime>? archivedAt,
     Expression<DateTime>? createdAt,
     Expression<String>? syncId,
@@ -559,6 +606,7 @@ class EventsCompanion extends UpdateCompanion<EventEntity> {
       if (logo != null) 'logo': logo,
       if (presenceMode != null) 'presence_mode': presenceMode,
       if (ticketTemplate != null) 'ticket_template': ticketTemplate,
+      if (showDateOnTicket != null) 'show_date_on_ticket': showDateOnTicket,
       if (archivedAt != null) 'archived_at': archivedAt,
       if (createdAt != null) 'created_at': createdAt,
       if (syncId != null) 'sync_id': syncId,
@@ -574,6 +622,7 @@ class EventsCompanion extends UpdateCompanion<EventEntity> {
     Value<Uint8List?>? logo,
     Value<String>? presenceMode,
     Value<String>? ticketTemplate,
+    Value<bool>? showDateOnTicket,
     Value<DateTime?>? archivedAt,
     Value<DateTime>? createdAt,
     Value<String?>? syncId,
@@ -587,6 +636,7 @@ class EventsCompanion extends UpdateCompanion<EventEntity> {
       logo: logo ?? this.logo,
       presenceMode: presenceMode ?? this.presenceMode,
       ticketTemplate: ticketTemplate ?? this.ticketTemplate,
+      showDateOnTicket: showDateOnTicket ?? this.showDateOnTicket,
       archivedAt: archivedAt ?? this.archivedAt,
       createdAt: createdAt ?? this.createdAt,
       syncId: syncId ?? this.syncId,
@@ -620,6 +670,9 @@ class EventsCompanion extends UpdateCompanion<EventEntity> {
     if (ticketTemplate.present) {
       map['ticket_template'] = Variable<String>(ticketTemplate.value);
     }
+    if (showDateOnTicket.present) {
+      map['show_date_on_ticket'] = Variable<bool>(showDateOnTicket.value);
+    }
     if (archivedAt.present) {
       map['archived_at'] = Variable<DateTime>(archivedAt.value);
     }
@@ -643,6 +696,7 @@ class EventsCompanion extends UpdateCompanion<EventEntity> {
           ..write('logo: $logo, ')
           ..write('presenceMode: $presenceMode, ')
           ..write('ticketTemplate: $ticketTemplate, ')
+          ..write('showDateOnTicket: $showDateOnTicket, ')
           ..write('archivedAt: $archivedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('syncId: $syncId')
@@ -2832,6 +2886,7 @@ typedef $$EventsTableCreateCompanionBuilder =
       Value<Uint8List?> logo,
       required String presenceMode,
       Value<String> ticketTemplate,
+      Value<bool> showDateOnTicket,
       Value<DateTime?> archivedAt,
       Value<DateTime> createdAt,
       Value<String?> syncId,
@@ -2846,6 +2901,7 @@ typedef $$EventsTableUpdateCompanionBuilder =
       Value<Uint8List?> logo,
       Value<String> presenceMode,
       Value<String> ticketTemplate,
+      Value<bool> showDateOnTicket,
       Value<DateTime?> archivedAt,
       Value<DateTime> createdAt,
       Value<String?> syncId,
@@ -2974,6 +3030,11 @@ class $$EventsTableFilterComposer
 
   ColumnFilters<String> get ticketTemplate => $composableBuilder(
     column: $table.ticketTemplate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get showDateOnTicket => $composableBuilder(
+    column: $table.showDateOnTicket,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3142,6 +3203,11 @@ class $$EventsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get showDateOnTicket => $composableBuilder(
+    column: $table.showDateOnTicket,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get archivedAt => $composableBuilder(
     column: $table.archivedAt,
     builder: (column) => ColumnOrderings(column),
@@ -3192,6 +3258,11 @@ class $$EventsTableAnnotationComposer
 
   GeneratedColumn<String> get ticketTemplate => $composableBuilder(
     column: $table.ticketTemplate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get showDateOnTicket => $composableBuilder(
+    column: $table.showDateOnTicket,
     builder: (column) => column,
   );
 
@@ -3348,6 +3419,7 @@ class $$EventsTableTableManager
                 Value<Uint8List?> logo = const Value.absent(),
                 Value<String> presenceMode = const Value.absent(),
                 Value<String> ticketTemplate = const Value.absent(),
+                Value<bool> showDateOnTicket = const Value.absent(),
                 Value<DateTime?> archivedAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<String?> syncId = const Value.absent(),
@@ -3360,6 +3432,7 @@ class $$EventsTableTableManager
                 logo: logo,
                 presenceMode: presenceMode,
                 ticketTemplate: ticketTemplate,
+                showDateOnTicket: showDateOnTicket,
                 archivedAt: archivedAt,
                 createdAt: createdAt,
                 syncId: syncId,
@@ -3374,6 +3447,7 @@ class $$EventsTableTableManager
                 Value<Uint8List?> logo = const Value.absent(),
                 required String presenceMode,
                 Value<String> ticketTemplate = const Value.absent(),
+                Value<bool> showDateOnTicket = const Value.absent(),
                 Value<DateTime?> archivedAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<String?> syncId = const Value.absent(),
@@ -3386,6 +3460,7 @@ class $$EventsTableTableManager
                 logo: logo,
                 presenceMode: presenceMode,
                 ticketTemplate: ticketTemplate,
+                showDateOnTicket: showDateOnTicket,
                 archivedAt: archivedAt,
                 createdAt: createdAt,
                 syncId: syncId,

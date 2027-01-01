@@ -36,6 +36,8 @@ abstract class EventRepository {
 
   Future<void> updateTicketTemplate(int eventId, TicketTemplate template);
 
+  Future<void> updateShowDateOnTicket(int eventId, bool show);
+
   Future<void> archiveEvent(int id);
   Future<void> restoreEvent(int id);
   Future<void> deleteEventPermanently(int id);

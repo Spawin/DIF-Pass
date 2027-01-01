@@ -37,13 +37,17 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.withExecutor(super.executor);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (Migrator m, int from, int to) async {
       if (from < 2) {
         await m.addColumn(events, events.ticketTemplate);
+      }
+      // Before _addSyncIds, which reads events with every current column.
+      if (from < 5) {
+        await m.addColumn(events, events.showDateOnTicket);
       }
       if (from < 3) {
         await _addSyncIds(m);

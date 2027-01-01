@@ -133,6 +133,12 @@ class DriftEventRepository implements EventRepository {
   }
 
   @override
+  Future<void> updateShowDateOnTicket(int eventId, bool show) async {
+    await (_db.update(_db.events)..where((tbl) => tbl.id.equals(eventId)))
+        .write(EventsCompanion(showDateOnTicket: Value(show)));
+  }
+
+  @override
   Future<void> archiveEvent(int id) async {
     await (_db.update(_db.events)..where((tbl) => tbl.id.equals(id)))
         .write(EventsCompanion(archivedAt: Value(DateTime.now())));
@@ -176,6 +182,7 @@ class DriftEventRepository implements EventRepository {
       logo: row.logo,
       presenceMode: PresenceMode.values.byName(row.presenceMode),
       ticketTemplate: TicketTemplate.values.byName(row.ticketTemplate),
+      showDateOnTicket: row.showDateOnTicket,
       archivedAt: row.archivedAt,
       createdAt: row.createdAt,
       syncId: row.syncId,

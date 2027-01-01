@@ -94,7 +94,13 @@ class CustomFieldEditor extends StatelessWidget {
                       .map(
                         (type) => DropdownMenuItem(
                           value: type,
-                          child: Text(type.name),
+                          child: Text(
+                            switch (type) {
+                              CustomFieldType.text => l10n.customFieldTypeText,
+                              CustomFieldType.number =>
+                                l10n.customFieldTypeNumber,
+                            },
+                          ),
                         ),
                       )
                       .toList(),

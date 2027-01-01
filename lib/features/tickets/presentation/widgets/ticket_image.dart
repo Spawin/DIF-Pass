@@ -48,6 +48,7 @@ class _TicketImageState extends ConsumerState<TicketImage> {
       customFields: widget.customFields,
       generatedByLabel: l10n.ticketPreviewGeneratedByLabel,
       appName: l10n.appTitle,
+      locale: l10n.localeName,
     );
     return ref.read(pdfRasterizerProvider)(pdf);
   }
