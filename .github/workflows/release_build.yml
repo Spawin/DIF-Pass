@@ -38,6 +38,19 @@ jobs:
           channel: 'stable'
           cache: true
 
+      # Fails in seconds, not after the build: Play rejects more than 500
+      # characters per language.
+      - name: Check the release notes
+        run: |
+          export LC_ALL=C.UTF-8
+          for f in distribution/whatsnew/whatsnew-*; do
+            n=$(tr -d '\r' < "$f" | wc -m)
+            if [ "$n" -eq 0 ] || [ "$n" -gt 500 ]; then
+              echo "::error file=$f::Release notes must be 1 to 500 characters, found $n."
+              exit 1
+            fi
+          done
+
       - name: Install Dependencies
         run: flutter pub get
 
@@ -65,16 +78,16 @@ jobs:
           echo "storeFile=keystore.jks" >> android/key.properties
 
       - name: Build APK
-        run: flutter build apk --release
+        run: flutter build apk --release --build-number=${{ github.run_number }}
 
       - name: Build appBundle
-        run: flutter build appbundle --release
+        run: flutter build appbundle --release --build-number=${{ github.run_number }}
 
       - name: Extract version from pubspec.yaml
         id: extract_version
         run: |
-          version=$(grep '^version: ' pubspec.yaml | cut -d ' ' -f 2 | tr -d '\r')
-          echo "VERSION=$version" >> "$GITHUB_ENV"
+          version=$(grep '^version: ' pubspec.yaml | cut -d ' ' -f 2 | tr -d '\r' | cut -d '+' -f 1)
+          echo "VERSION=$version+${{ github.run_number }}" >> "$GITHUB_ENV"
 
       - name: Check if tag exists
         uses: mukunku/tag-exists-action@v1.6.0
@@ -94,5 +107,7 @@ jobs:
           artifacts: |
             build/app/outputs/flutter-apk/app-release.apk
             build/app/outputs/bundle/release/app-release.aab
+            distribution/whatsnew/whatsnew-*
+          bodyFile: distribution/whatsnew/whatsnew-fr-FR
           tag: "v${{ env.VERSION }}"
           token: ${{ secrets.GITHUB_TOKEN }}

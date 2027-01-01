@@ -184,14 +184,22 @@ statistics cannot be traced back to a person).
 
 ## Day-to-day usage
 
-- **Bump the version**: run the "Bump app version" workflow (patch/minor/
-  major) - it edits `pubspec.yaml` and pushes the commit.
+- **Write what is new**: edit `distribution/whatsnew/whatsnew-fr-FR` and
+  `whatsnew-en-US` (500 characters max each) before building.
+- **Bump the version**, only when the version name should change: run the
+  "Bump app version" workflow (patch/minor/major), which edits `pubspec.yaml`.
 - **Build a release**: push to the `release` branch, or run the "Build
-  release" workflow manually. It builds the signed APK and AAB and
-  publishes them as a GitHub Release tagged `vX.Y.Z`.
+  release" workflow manually. It builds the signed APK and AAB and publishes
+  them, with the release notes, as a GitHub Release tagged `vX.Y.Z+N`. `N`,
+  the build number Play sees, is the workflow run number: nothing to edit.
+  Use "Run workflow", not "Re-run", for a new upload, since a re-run keeps
+  the same number. Renaming the workflow file restarts the count, so add an
+  offset if that ever happens.
 - **Publish to Play Store**: run the "Deploy to Play Store" workflow,
   choosing the release tag and the track (internal/alpha/beta/production).
   Production requires typing `PRODUCTION` in the confirmation field.
+  The release notes are sent along. For the first, manual upload, paste them
+  into the Play Console yourself.
 
 ## App icon and splash screen
 

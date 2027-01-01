@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       bump:
-        description: "Type de bump de version (versionName + build number, voir pubspec.yaml)"
+        description: "Type de bump de version (versionName ; le build number vient du workflow Build release)"
         required: true
         type: choice
         options:
@@ -34,7 +34,7 @@ jobs:
       - name: Bump ${{ inputs.bump }}
         id: bump
         run: |
-          dart pub global run cider bump ${{ inputs.bump }}
+          dart pub global run cider bump ${{ inputs.bump }} --keep-build
           new_version=$(dart pub global run cider version)
           echo "NEW_VERSION=$new_version" >> "$GITHUB_OUTPUT"
 
