@@ -9,6 +9,18 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get ticketSamplePreviewAction => 'Aperçu du ticket';
+
+  @override
+  String get ticketSampleName => 'Prénom Nom';
+
+  @override
+  String get ticketSampleValue => 'Exemple';
+
+  @override
+  String get eventFormShowOnTicketLabel => 'Affiché sur le ticket';
+
+  @override
   String get appTitle => 'DIF Pass';
 
   @override

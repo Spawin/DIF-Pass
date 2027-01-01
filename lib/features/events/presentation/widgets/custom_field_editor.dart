@@ -39,6 +39,14 @@ class CustomFieldEditor extends StatelessWidget {
                   ?.copyWith(color: Theme.of(context).colorScheme.error),
             ),
           ),
+        if (fields.isNotEmpty)
+          Align(
+            alignment: Alignment.centerRight,
+            child: Text(
+              l10n.eventFormShowOnTicketLabel,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
         for (var i = 0; i < fields.length; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -92,6 +100,7 @@ class CustomFieldEditor extends StatelessWidget {
                       .toList(),
                 ),
                 Checkbox(
+                  semanticLabel: l10n.eventFormShowOnTicketLabel,
                   value: fields[i].showOnTicket,
                   onChanged: locked
                       ? null

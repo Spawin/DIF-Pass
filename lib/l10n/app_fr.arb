@@ -1,5 +1,9 @@
 {
   "@@locale": "fr",
+  "ticketSamplePreviewAction": "Aperçu du ticket",
+  "ticketSampleName": "Prénom Nom",
+  "ticketSampleValue": "Exemple",
+  "eventFormShowOnTicketLabel": "Affiché sur le ticket",
   "appTitle": "DIF Pass",
   "eventsListTitle": "Événements",
   "eventsArchiveAction": "Archives",

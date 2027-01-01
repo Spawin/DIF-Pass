@@ -56,6 +56,38 @@ final _testPhotoBytes = base64Decode(
 );
 
 void main() {
+  test('file names carry the event name as a slug', () {
+    expect(ticketFileName("Gala de l'école", '0004'), 'gala-de-l-ecole-0004');
+    expect(ticketFileName('  ', 'tickets'), 'tickets');
+  });
+
+  test('only the fields marked for the ticket are printed', () {
+    CustomField field(int id, String label, {required bool shown}) =>
+        CustomField(
+          id: id,
+          eventId: 1,
+          label: label,
+          type: CustomFieldType.text,
+          sortOrder: id,
+          showOnTicket: shown,
+        );
+    final beneficiary = Beneficiary(
+      id: 1,
+      eventId: 1,
+      name: 'Jane Doe',
+      customFieldValues: const {1: 'Table 5', 2: 'VIP'},
+      createdAt: DateTime(2026),
+    );
+
+    expect(
+      visibleFieldLines(beneficiary, [
+        field(1, 'Table number', shown: true),
+        field(2, 'Internal note', shown: false),
+      ]),
+      ['Table number: Table 5'],
+    );
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('buildSingleTicketPdf', () {

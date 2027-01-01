@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../../shared/search.dart';
 import '../../beneficiaries/domain/beneficiary.dart';
 import '../../events/domain/custom_field.dart';
 import '../../events/domain/event.dart';
@@ -35,6 +36,9 @@ Future<pw.MemoryImage> _loadBadgeImage() async {
 }
 
 const _indigo = PdfColor.fromInt(0xFF5B6EE8);
+const _indigoTint = PdfColor.fromInt(0xFFF7F8FE);
+const _ink = PdfColor.fromInt(0xFF1B1F3B);
+const _singleMarginMm = 5.0;
 const _pageMarginMm = 10.0;
 const _cardSpacingMm = 4.0;
 
@@ -60,7 +64,12 @@ double _cardMinHeightMm(TicketTemplate template) {
   }
 }
 
-List<String> _visibleFieldLines(
+String ticketFileName(String eventName, String suffix) {
+  final slug = slugify(eventName);
+  return slug.isEmpty ? suffix : '$slug-$suffix';
+}
+
+List<String> visibleFieldLines(
   Beneficiary beneficiary,
   List<CustomField> customFields,
 ) {
@@ -89,6 +98,9 @@ pw.Widget _ticketCardPdf({
   final isElegant = template == TicketTemplate.elegant;
   final qrSizeMm = isCompact ? 20.0 : 28.0;
   final frameBorderMm = isCompact ? 0.5 : 0.8;
+  // White margin around the QR code: scanners need it, and the corner badge
+  // must stay inside it without covering any module.
+  final quietZoneMm = isCompact ? 2.5 : 3.0;
   final badgeSizeMm = isCompact ? 6.0 : 8.0;
 
   // An undecodable photo (e.g. from a hand-modified backup) must not abort
@@ -108,8 +120,9 @@ pw.Widget _ticketCardPdf({
       maxWidth: _cardWidthMm(template) * PdfPageFormat.mm,
       minHeight: _cardMinHeightMm(template) * PdfPageFormat.mm,
     ),
-    padding: pw.EdgeInsets.all((isCompact ? 3 : 5) * PdfPageFormat.mm),
+    padding: pw.EdgeInsets.all((isCompact ? 3 : 4) * PdfPageFormat.mm),
     decoration: pw.BoxDecoration(
+      color: isElegant ? _indigoTint : null,
       border: pw.Border.all(
         color: isElegant ? _indigo : PdfColors.grey400,
         width: isElegant ? 1.5 : 0.5,
@@ -123,24 +136,30 @@ pw.Widget _ticketCardPdf({
         if (eventLogo != null) ...[
           pw.Image(
             pw.MemoryImage(eventLogo),
-            height: (isCompact ? 6 : 10) * PdfPageFormat.mm,
+            // Standard cards stay under 91 mm: three rows on an A4 sheet.
+            height: (isCompact ? 9 : (isElegant ? 16 : 12)) * PdfPageFormat.mm,
+            fit: pw.BoxFit.contain,
           ),
           pw.SizedBox(height: 1 * PdfPageFormat.mm),
         ],
         pw.Text(
           eventName,
           style: pw.TextStyle(
-            fontSize: isCompact ? 8 : 11,
-            fontWeight: pw.FontWeight.bold,
+            fontSize: isCompact ? 9 : 14,
+            color: _ink,
           ),
           textAlign: pw.TextAlign.center,
         ),
-        pw.SizedBox(height: 2 * PdfPageFormat.mm),
+        // Room for the badge, which sticks out above the QR frame.
+        pw.SizedBox(height: (badgeSizeMm * 0.6 + 1) * PdfPageFormat.mm),
         pw.Stack(
+          // The default clips the badge to the QR frame.
+          overflow: pw.Overflow.visible,
           children: [
             pw.Container(
-              padding: pw.EdgeInsets.all(1.5 * PdfPageFormat.mm),
+              padding: pw.EdgeInsets.all(quietZoneMm * PdfPageFormat.mm),
               decoration: pw.BoxDecoration(
+                color: PdfColors.white,
                 border: pw.Border.all(
                   color: _indigo,
                   width: frameBorderMm * PdfPageFormat.mm,
@@ -158,19 +177,12 @@ pw.Widget _ticketCardPdf({
               ),
             ),
             pw.Positioned(
-              top: -badgeSizeMm / 2 * PdfPageFormat.mm,
-              right: -badgeSizeMm / 2 * PdfPageFormat.mm,
-              child: pw.Container(
+              top: -badgeSizeMm * 0.6 * PdfPageFormat.mm,
+              right: -badgeSizeMm * 0.6 * PdfPageFormat.mm,
+              child: pw.Image(
+                badgeImage,
                 width: badgeSizeMm * PdfPageFormat.mm,
                 height: badgeSizeMm * PdfPageFormat.mm,
-                decoration: pw.BoxDecoration(
-                  borderRadius: pw.BorderRadius.all(
-                    pw.Radius.circular(
-                      (isCompact ? 2 : 2.5) * PdfPageFormat.mm,
-                    ),
-                  ),
-                  image: pw.DecorationImage(image: badgeImage),
-                ),
               ),
             ),
           ],
@@ -192,7 +204,7 @@ pw.Widget _ticketCardPdf({
         ],
         pw.Text(
           beneficiaryName,
-          style: pw.TextStyle(fontSize: isCompact ? 8 : 10),
+          style: pw.TextStyle(fontSize: isCompact ? 10 : 15, color: _ink),
           textAlign: pw.TextAlign.center,
         ),
         pw.Text(
@@ -247,10 +259,15 @@ Future<pw.Document> buildSingleTicketDocument({
   );
   doc.addPage(
     pw.Page(
-      pageFormat: PdfPageFormat.a4,
-      margin: pw.EdgeInsets.all(_pageMarginMm * PdfPageFormat.mm),
-      build: (context) => pw.Center(
-        child: _ticketCardPdf(
+      // A page the size of the ticket: readable when opened on a phone, and
+      // exactly what the in-app preview shows.
+      pageFormat: PdfPageFormat(
+        (_cardWidthMm(event.ticketTemplate) + 2 * _singleMarginMm) *
+            PdfPageFormat.mm,
+        double.infinity,
+        marginAll: _singleMarginMm * PdfPageFormat.mm,
+      ),
+      build: (context) => _ticketCardPdf(
           template: event.ticketTemplate,
           eventName: event.name,
           eventLogo: event.logo,
@@ -258,12 +275,11 @@ Future<pw.Document> buildSingleTicketDocument({
           beneficiaryPhoto: beneficiary.photo,
           readableId: ticket.readableId,
           qrPayload: ticket.qrPayload,
-          visibleFieldLines: _visibleFieldLines(beneficiary, customFields),
+          visibleFieldLines: visibleFieldLines(beneficiary, customFields),
           monoFont: monoFont,
           badgeImage: badgeImage,
           generatedByLabel: generatedByLabel,
           appName: appName,
-        ),
       ),
     ),
   );
@@ -323,7 +339,7 @@ Future<pw.Document> buildEventTicketsDocument({
                   beneficiaryPhoto: beneficiariesById[ticket.beneficiaryId]!.photo,
                   readableId: ticket.readableId,
                   qrPayload: ticket.qrPayload,
-                  visibleFieldLines: _visibleFieldLines(
+                  visibleFieldLines: visibleFieldLines(
                     beneficiariesById[ticket.beneficiaryId]!,
                     customFields,
                   ),

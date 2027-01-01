@@ -21,6 +21,7 @@ import '../../../events/presentation/providers/event_providers.dart';
 import '../../data/ticket_pdf_builder.dart';
 import '../../domain/ticket.dart';
 import '../providers/ticket_providers.dart';
+import '../widgets/ticket_image.dart';
 
 class TicketsScreen extends ConsumerStatefulWidget {
   const TicketsScreen({required this.eventId, super.key});
@@ -169,7 +170,18 @@ class _TicketsScreenState extends ConsumerState<TicketsScreen> {
                           },
                         ),
                       ),
-                    const SizedBox(height: 16),
+                    if (event != null)
+                      TextButton.icon(
+                        onPressed: () => showSampleTicket(
+                          context,
+                          event: event,
+                          customFields: customFields,
+                          beneficiary: beneficiaries.firstOrNull,
+                        ),
+                        icon: const Icon(Icons.visibility_outlined),
+                        label: Text(l10n.ticketSamplePreviewAction),
+                      ),
+                    const SizedBox(height: 8),
                     FilledButton.icon(
                       onPressed: canGenerate && !_busy
                           ? () => _confirmGenerate(context)
@@ -388,7 +400,7 @@ class _TicketsScreenState extends ConsumerState<TicketsScreen> {
       );
       final success = await Printing.layoutPdf(
         onLayout: (format) async => bytes,
-        name: 'tickets-${event.shortCode}',
+        name: ticketFileName(event.name, 'tickets'),
       );
       if (!context.mounted || !success) return;
       HapticFeedback.lightImpact();

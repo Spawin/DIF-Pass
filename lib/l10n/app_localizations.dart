@@ -98,6 +98,30 @@ abstract class AppLocalizations {
     Locale('fr'),
   ];
 
+  /// No description provided for @ticketSamplePreviewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview ticket'**
+  String get ticketSamplePreviewAction;
+
+  /// No description provided for @ticketSampleName.
+  ///
+  /// In en, this message translates to:
+  /// **'First Last'**
+  String get ticketSampleName;
+
+  /// No description provided for @ticketSampleValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample'**
+  String get ticketSampleValue;
+
+  /// No description provided for @eventFormShowOnTicketLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on ticket'**
+  String get eventFormShowOnTicketLabel;
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:

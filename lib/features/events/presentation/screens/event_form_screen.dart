@@ -7,9 +7,12 @@ import 'package:intl/intl.dart';
 import '../../../../core/audit/audit_providers.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/segmented_control_frame.dart';
+import '../../../tickets/presentation/widgets/ticket_image.dart';
 import '../../domain/custom_field.dart';
 import '../../domain/custom_field_type.dart';
+import '../../domain/event.dart';
 import '../../domain/presence_mode.dart';
+import '../../domain/ticket_template.dart';
 import '../providers/event_providers.dart';
 import '../widgets/custom_field_editor.dart';
 
@@ -29,6 +32,8 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
   DateTime _date = DateTime.now();
   PresenceMode _presenceMode = PresenceMode.simple;
   Uint8List? _logo;
+  TicketTemplate _ticketTemplate = TicketTemplate.standard;
+  String _shortCode = '';
   final List<NewCustomField> _customFields = [];
   final List<int> _customFieldKeys = [];
   int _nextFieldKey = 0;
@@ -62,6 +67,8 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
         _date = event.date;
         _presenceMode = event.presenceMode;
         _logo = event.logo;
+        _ticketTemplate = event.ticketTemplate;
+        _shortCode = event.shortCode;
         _customFields
           ..clear()
           ..addAll(
@@ -141,6 +148,34 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
     });
   }
 
+  void _previewTicket() {
+    final event = Event(
+      id: widget.eventId ?? 0,
+      shortCode: _shortCode,
+      name: _nameController.text.trim(),
+      date: _date,
+      logo: _logo,
+      presenceMode: _presenceMode,
+      ticketTemplate: _ticketTemplate,
+      createdAt: _date,
+    );
+    showSampleTicket(
+      context,
+      event: event,
+      customFields: [
+        for (final (index, field) in _customFields.indexed)
+          CustomField(
+            id: index,
+            eventId: event.id,
+            label: field.label,
+            type: field.type,
+            sortOrder: index,
+            showOnTicket: field.showOnTicket,
+          ),
+      ],
+    );
+  }
+
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context)!;
     if (!_formKey.currentState!.validate()) return;
@@ -216,6 +251,13 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(_isEditing ? l10n.eventFormTitleEdit : l10n.eventFormTitleCreate),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.visibility_outlined),
+            tooltip: l10n.ticketSamplePreviewAction,
+            onPressed: _previewTicket,
+          ),
+        ],
       ),
       body: Form(
         key: _formKey,
