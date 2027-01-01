@@ -51,9 +51,6 @@ class EventsListScreen extends ConsumerWidget {
                 onTap: () => context.push('/events/${event.id}'),
                 onManageBeneficiaries: () =>
                     context.push('/events/${event.id}/beneficiaries'),
-                onManageTickets: () =>
-                    context.push('/events/${event.id}/tickets'),
-                onCheckIn: () => context.push('/events/${event.id}/checkin'),
                 onViewHistory: () =>
                     context.push('/events/${event.id}/checkin/history'),
                 onArchive: () async {

@@ -168,7 +168,7 @@ void main() {
     expect(find.text('Beneficiaries'), findsOneWidget);
   });
 
-  testWidgets('shows a tickets action for each event', (tester) async {
+  testWidgets('keeps the card free of shortcut icons', (tester) async {
     final fake = FakeEventRepository(events: [
       Event(
         id: 1,
@@ -183,25 +183,8 @@ void main() {
     await tester.pumpWidget(_wrap(const EventsListScreen(), fake));
     await tester.pumpAndSettle();
 
-    expect(find.byTooltip('Tickets'), findsOneWidget);
-  });
-
-  testWidgets('shows a check-in action for each event', (tester) async {
-    final fake = FakeEventRepository(events: [
-      Event(
-        id: 1,
-        shortCode: 'EVT1',
-        name: 'Gala DIF 2026',
-        date: DateTime(2026, 12, 1),
-        presenceMode: PresenceMode.simple,
-        createdAt: DateTime(2026, 1, 1),
-      ),
-    ]);
-
-    await tester.pumpWidget(_wrap(const EventsListScreen(), fake));
-    await tester.pumpAndSettle();
-
-    expect(find.byTooltip('Check-in'), findsOneWidget);
+    expect(find.byTooltip('Tickets'), findsNothing);
+    expect(find.byTooltip('Check-in'), findsNothing);
   });
 
   testWidgets('shows a settings action', (tester) async {

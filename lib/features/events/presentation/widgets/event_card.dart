@@ -12,8 +12,6 @@ class EventCard extends StatelessWidget {
     required this.event,
     required this.onTap,
     required this.onManageBeneficiaries,
-    required this.onManageTickets,
-    required this.onCheckIn,
     required this.onArchive,
     required this.onViewHistory,
     super.key,
@@ -22,8 +20,6 @@ class EventCard extends StatelessWidget {
   final Event event;
   final VoidCallback onTap;
   final VoidCallback onManageBeneficiaries;
-  final VoidCallback onManageTickets;
-  final VoidCallback onCheckIn;
   final VoidCallback onArchive;
   final VoidCallback onViewHistory;
 
@@ -51,45 +47,32 @@ class EventCard extends StatelessWidget {
               ? const Icon(Icons.event, color: AppColors.indigo)
               : null,
         ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              icon: const Icon(Icons.confirmation_number_outlined),
-              tooltip: l10n.eventsTicketsAction,
-              onPressed: onManageTickets,
+        // Tickets and check-in live on the event screen, one tap away: extra
+        // icons here squeezed the title and date on narrow phones.
+        trailing: PopupMenuButton<_EventCardMenuAction>(
+          tooltip: l10n.eventsMoreActions,
+          onSelected: (action) {
+            switch (action) {
+              case _EventCardMenuAction.beneficiaries:
+                onManageBeneficiaries();
+              case _EventCardMenuAction.archive:
+                onArchive();
+              case _EventCardMenuAction.history:
+                onViewHistory();
+            }
+          },
+          itemBuilder: (context) => [
+            PopupMenuItem(
+              value: _EventCardMenuAction.beneficiaries,
+              child: Text(l10n.eventsBeneficiariesAction),
             ),
-            IconButton(
-              icon: const Icon(Icons.qr_code_scanner_outlined),
-              tooltip: l10n.eventsCheckInAction,
-              onPressed: onCheckIn,
+            PopupMenuItem(
+              value: _EventCardMenuAction.archive,
+              child: Text(l10n.eventsArchiveEventAction),
             ),
-            PopupMenuButton<_EventCardMenuAction>(
-              tooltip: l10n.eventsMoreActions,
-              onSelected: (action) {
-                switch (action) {
-                  case _EventCardMenuAction.beneficiaries:
-                    onManageBeneficiaries();
-                  case _EventCardMenuAction.archive:
-                    onArchive();
-                  case _EventCardMenuAction.history:
-                    onViewHistory();
-                }
-              },
-              itemBuilder: (context) => [
-                PopupMenuItem(
-                  value: _EventCardMenuAction.beneficiaries,
-                  child: Text(l10n.eventsBeneficiariesAction),
-                ),
-                PopupMenuItem(
-                  value: _EventCardMenuAction.archive,
-                  child: Text(l10n.eventsArchiveEventAction),
-                ),
-                PopupMenuItem(
-                  value: _EventCardMenuAction.history,
-                  child: Text(l10n.checkinHistoryAction),
-                ),
-              ],
+            PopupMenuItem(
+              value: _EventCardMenuAction.history,
+              child: Text(l10n.checkinHistoryAction),
             ),
           ],
         ),
