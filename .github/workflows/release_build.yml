@@ -15,7 +15,8 @@ env:
 jobs:
   build:
     name: Build APK & AAB, create the Release
-    runs-on: ubuntu-latest
+    # Pinned: Oracle JDK 17 crashes on ubuntu-26.04 (CgroupInfo NullPointerException).
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
 
@@ -26,7 +27,7 @@ jobs:
       - name: Set Up Java with cache
         uses: actions/setup-java@v4
         with:
-          distribution: 'oracle'
+          distribution: 'temurin'
           java-version: ${{ env.java_version }}
           cache: 'gradle'
 
