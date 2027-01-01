@@ -38,6 +38,32 @@ void main() {
     },
   );
 
+  testWidgets('picking a name submits that ticket id, ignoring accents',
+      (tester) async {
+    String? submitted;
+    await tester.pumpWidget(
+      _wrap(
+        CheckInManualEntryField(
+          suggestions: const [
+            (name: 'Hélène Martin', readableId: '0007'),
+            (name: 'Jane Doe', readableId: '0008'),
+          ],
+          onSubmit: (value) async {
+            submitted = value;
+          },
+        ),
+      ),
+    );
+
+    await tester.enterText(find.byType(TextField), 'helene');
+    await tester.pump();
+    expect(find.text('Jane Doe'), findsNothing);
+    await tester.tap(find.text('Hélène Martin'));
+    await tester.pump();
+
+    expect(submitted, '0007');
+  });
+
   testWidgets('submitting an empty field does not call onSubmit', (tester) async {
     var called = false;
     await tester.pumpWidget(

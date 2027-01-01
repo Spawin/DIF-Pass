@@ -184,6 +184,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Jane Doe'), findsOneWidget);
+      // Nothing left to generate: the options start folded.
+      expect(find.byType(FilledButton), findsNothing);
+      await tester.tap(find.text('Template and generation'));
+      await tester.pumpAndSettle();
       final button = tester.widget<FilledButton>(find.byType(FilledButton));
       expect(button.onPressed, isNull);
       expect(find.text('All tickets have already been generated.'), findsOneWidget);
@@ -323,6 +327,8 @@ void main() {
       );
 
       gated.gate.complete();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Template and generation'));
       await tester.pumpAndSettle();
 
       expect(fakeTickets.tickets, hasLength(1));
@@ -512,6 +518,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Checked in'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'zzz');
+    await tester.pumpAndSettle();
+    expect(find.text('Jane Doe'), findsNothing);
+    await tester.enterText(find.byType(TextField), 'jane');
+    await tester.pumpAndSettle();
+    expect(find.text('Jane Doe'), findsOneWidget);
   });
 
   testWidgets('shows a passage count for a ticket with multiple check-ins in multiple mode', (

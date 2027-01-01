@@ -131,6 +131,22 @@ class _CheckInScanScreenState extends ConsumerState<CheckInScanScreen> {
     }
   }
 
+  List<({String name, String readableId})> _ticketHolders() {
+    final tickets =
+        ref.watch(ticketsProvider(widget.eventId)).valueOrNull ?? const [];
+    final beneficiaries =
+        ref.watch(beneficiariesProvider(widget.eventId)).valueOrNull ??
+            const [];
+    final names = {for (final b in beneficiaries) b.id: b.name};
+    return [
+      for (final ticket in tickets)
+        (
+          name: names[ticket.beneficiaryId] ?? '',
+          readableId: ticket.readableId,
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -153,6 +169,21 @@ class _CheckInScanScreenState extends ConsumerState<CheckInScanScreen> {
           error: (_, _) => Text(l10n.checkinScreenTitle),
         ),
         actions: [
+          if (!_manualEntry)
+            ValueListenableBuilder(
+              valueListenable: _controller,
+              builder: (context, state, _) => IconButton(
+                icon: Icon(
+                  state.torchState == TorchState.on
+                      ? Icons.flash_on
+                      : Icons.flash_off,
+                ),
+                tooltip: l10n.checkinTorchAction,
+                onPressed: state.torchState == TorchState.unavailable
+                    ? null
+                    : _controller.toggleTorch,
+              ),
+            ),
           IconButton(
             icon: Icon(
               _manualEntry ? Icons.qr_code_scanner : Icons.keyboard_outlined,
@@ -197,10 +228,16 @@ class _CheckInScanScreenState extends ConsumerState<CheckInScanScreen> {
               },
             )
           else
-            Center(
-              child: CheckInManualEntryField(
-                enabled: !_busy,
-                onSubmit: _process,
+            // Top padding keeps the field clear of the counter pill.
+            Align(
+              alignment: Alignment.topCenter,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.only(top: 56),
+                child: CheckInManualEntryField(
+                  enabled: !_busy,
+                  onSubmit: _process,
+                  suggestions: _ticketHolders(),
+                ),
               ),
             ),
           Positioned(
@@ -256,8 +293,24 @@ class _CheckInFeedbackOverlay extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final isSuccess = feedback is CheckInFeedbackRecorded;
-    final color = isSuccess ? AppColors.teal : theme.colorScheme.error;
-    final icon = isSuccess ? Icons.check_circle : Icons.error;
+    // Three outcomes, three colors: recorded, already recorded, unknown.
+    final (color, foreground, icon) = switch (feedback) {
+      CheckInFeedbackRecorded() => (
+          AppColors.teal,
+          Colors.white,
+          Icons.check_circle,
+        ),
+      CheckInFeedbackAlreadyRecorded() => (
+          AppColors.ochre,
+          AppColors.ink,
+          Icons.warning_rounded,
+        ),
+      CheckInFeedbackNotFound() => (
+          theme.colorScheme.error,
+          Colors.white,
+          Icons.error,
+        ),
+    };
 
     String? name;
     Uint8List? photo;
@@ -281,43 +334,53 @@ class _CheckInFeedbackOverlay extends StatelessWidget {
     }
 
     return Positioned.fill(
-      child: ColoredBox(
-        color: color.withValues(alpha: 0.85),
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, color: Colors.white, size: 48),
-                const SizedBox(height: 16),
-                if (photo != null) ...[
-                  CircleAvatar(backgroundImage: MemoryImage(photo), radius: 40),
-                  const SizedBox(height: 16),
+      child: GestureDetector(
+        // A success can be skipped by tapping anywhere; the two exceptions
+        // still need the explicit OK.
+        onTap: isSuccess ? onDismiss : null,
+        child: ColoredBox(
+          color: color.withValues(alpha: 0.92),
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, color: foreground, size: 96),
+                  const SizedBox(height: 24),
+                  if (photo != null) ...[
+                    CircleAvatar(
+                      backgroundImage: MemoryImage(photo),
+                      radius: 72,
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+                  if (name != null)
+                    Text(
+                      name,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.displaySmall
+                          ?.copyWith(color: foreground),
+                    ),
+                  if (message != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      message,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.headlineSmall
+                          ?.copyWith(color: foreground),
+                    ),
+                  ],
+                  const SizedBox(height: 24),
+                  TextButton(
+                    onPressed: onDismiss,
+                    child: Text(
+                      isSuccess ? l10n.checkinSkipAction : l10n.commonOk,
+                      style: TextStyle(color: foreground, fontSize: 18),
+                    ),
+                  ),
                 ],
-                if (name != null)
-                  Text(
-                    name,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineSmall
-                        ?.copyWith(color: Colors.white),
-                  ),
-                if (message != null)
-                  Text(
-                    message,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyLarge
-                        ?.copyWith(color: Colors.white),
-                  ),
-                const SizedBox(height: 16),
-                TextButton(
-                  onPressed: onDismiss,
-                  child: Text(
-                    isSuccess ? l10n.checkinSkipAction : l10n.commonOk,
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),

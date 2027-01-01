@@ -48,7 +48,7 @@ class EventsListScreen extends ConsumerWidget {
               final event = events[index];
               return EventCard(
                 event: event,
-                onTap: () => context.push('/events/${event.id}/edit'),
+                onTap: () => context.push('/events/${event.id}'),
                 onManageBeneficiaries: () =>
                     context.push('/events/${event.id}/beneficiaries'),
                 onManageTickets: () =>

@@ -387,7 +387,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ticketPreviewGeneratedByLabel => 'Généré par';
 
   @override
-  String get checkinManualEntryLabel => 'Identifiant du ticket';
+  String get checkinManualEntryLabel => 'Nom ou identifiant du ticket';
 
   @override
   String get checkinManualEntryAction => 'Enregistrer';
@@ -535,4 +535,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsPrivacyPolicy => 'Politique de confidentialité';
+
+  @override
+  String get checkinTorchAction => 'Lampe torche';
+
+  @override
+  String get eventScanAction => 'Scanner les tickets';
+
+  @override
+  String get eventEditAction => 'Modifier l\'événement';
+
+  @override
+  String get ticketsSearchLabel => 'Rechercher par nom ou identifiant';
+
+  @override
+  String get ticketsOptionsLabel => 'Modèle et génération';
 }

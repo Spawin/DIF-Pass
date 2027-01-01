@@ -7,6 +7,7 @@ import 'package:printing/printing.dart';
 import '../../../../core/audit/audit_providers.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/search.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/segmented_control_frame.dart';
 import '../../../beneficiaries/domain/beneficiary.dart';
@@ -37,6 +38,11 @@ class _TicketsScreenState extends ConsumerState<TicketsScreen> {
   // _busy pattern as settings_screen.dart's export/import.
   bool _busy = false;
 
+  String _query = '';
+
+  // Null until the user opens or folds the options themselves.
+  bool? _showOptions;
+
   @override
   Widget build(BuildContext context) {
     final eventId = widget.eventId;
@@ -59,6 +65,10 @@ class _TicketsScreenState extends ConsumerState<TicketsScreen> {
         tickets.isNotEmpty &&
         beneficiariesAsync.hasValue &&
         customFieldsAsync.hasValue;
+    // Open while there is something to generate; the keyboard folds them to
+    // leave room for the search results.
+    final showOptions = (_showOptions ?? (tickets.isEmpty || canGenerate)) &&
+        MediaQuery.viewInsetsOf(context).bottom == 0;
 
     return Scaffold(
       appBar: AppBar(
@@ -106,72 +116,96 @@ class _TicketsScreenState extends ConsumerState<TicketsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    l10n.ticketsTemplateLabel,
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                  const SizedBox(height: 8),
-                  if (event != null)
-                    SegmentedControlFrame(
-                      child: SegmentedButton<TicketTemplate>(
-                        showSelectedIcon: false,
-                        segments: [
-                          ButtonSegment(
-                            value: TicketTemplate.compact,
-                            label: Text(l10n.ticketsTemplateCompact),
-                          ),
-                          ButtonSegment(
-                            value: TicketTemplate.standard,
-                            label: Text(l10n.ticketsTemplateStandard),
-                          ),
-                          ButtonSegment(
-                            value: TicketTemplate.elegant,
-                            label: Text(l10n.ticketsTemplateElegant),
-                          ),
-                        ],
-                        selected: {event.ticketTemplate},
-                        onSelectionChanged: (selection) async {
-                          final messenger = ScaffoldMessenger.of(context);
-                          try {
-                            await ref
-                                .read(eventRepositoryProvider)
-                                .updateTicketTemplate(eventId, selection.first);
-                            ref.invalidate(eventProvider(eventId));
-                          } catch (e) {
-                            if (!context.mounted) return;
-                            messenger.showSnackBar(
-                              SnackBar(content: Text(l10n.ticketsTemplateUpdateError)),
-                            );
-                          }
-                        },
+                  if (tickets.isNotEmpty)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: () =>
+                            setState(() => _showOptions = !showOptions),
+                        icon: Icon(
+                          showOptions ? Icons.expand_less : Icons.expand_more,
+                        ),
+                        label: Text(l10n.ticketsOptionsLabel),
                       ),
                     ),
-                  const SizedBox(height: 16),
-                  FilledButton.icon(
-                    onPressed: canGenerate && !_busy
-                        ? () => _confirmGenerate(context)
-                        : null,
-                    icon: const Icon(Icons.confirmation_number_outlined),
-                    label: Text(l10n.ticketsGenerateAction),
-                  ),
-                  if (!canGenerate) ...[
-                    const SizedBox(height: 4),
+                  if (showOptions) ...[
                     Text(
-                      beneficiaries.isEmpty
-                          ? l10n.ticketsGenerateNoBeneficiariesHint
-                          : l10n.ticketsGenerateAllDoneHint,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.outline,
-                          ),
+                      l10n.ticketsTemplateLabel,
+                      style: Theme.of(context).textTheme.titleSmall,
                     ),
+                    const SizedBox(height: 8),
+                    if (event != null)
+                      SegmentedControlFrame(
+                        child: SegmentedButton<TicketTemplate>(
+                          showSelectedIcon: false,
+                          segments: [
+                            ButtonSegment(
+                              value: TicketTemplate.compact,
+                              label: Text(l10n.ticketsTemplateCompact),
+                            ),
+                            ButtonSegment(
+                              value: TicketTemplate.standard,
+                              label: Text(l10n.ticketsTemplateStandard),
+                            ),
+                            ButtonSegment(
+                              value: TicketTemplate.elegant,
+                              label: Text(l10n.ticketsTemplateElegant),
+                            ),
+                          ],
+                          selected: {event.ticketTemplate},
+                          onSelectionChanged: (selection) async {
+                            final messenger = ScaffoldMessenger.of(context);
+                            try {
+                              await ref
+                                  .read(eventRepositoryProvider)
+                                  .updateTicketTemplate(eventId, selection.first);
+                              ref.invalidate(eventProvider(eventId));
+                            } catch (e) {
+                              if (!context.mounted) return;
+                              messenger.showSnackBar(
+                                SnackBar(content: Text(l10n.ticketsTemplateUpdateError)),
+                              );
+                            }
+                          },
+                        ),
+                      ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: canGenerate && !_busy
+                          ? () => _confirmGenerate(context)
+                          : null,
+                      icon: const Icon(Icons.confirmation_number_outlined),
+                      label: Text(l10n.ticketsGenerateAction),
+                    ),
+                    if (!canGenerate) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        beneficiaries.isEmpty
+                            ? l10n.ticketsGenerateNoBeneficiariesHint
+                            : l10n.ticketsGenerateAllDoneHint,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context).colorScheme.outline,
+                            ),
+                      ),
+                    ],
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : () => _addGenericTickets(context),
+                      icon: const Icon(Icons.playlist_add),
+                      label: Text(l10n.ticketsGenerateGenericAction),
+                    ),
+                    const SizedBox(height: 16),
                   ],
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    onPressed: _busy ? null : () => _addGenericTickets(context),
-                    icon: const Icon(Icons.playlist_add),
-                    label: Text(l10n.ticketsGenerateGenericAction),
-                  ),
-                  const SizedBox(height: 16),
+                  if (tickets.isNotEmpty) ...[
+                    TextField(
+                      decoration: InputDecoration(
+                        labelText: l10n.ticketsSearchLabel,
+                        prefixIcon: const Icon(Icons.search),
+                      ),
+                      onChanged: (value) => setState(() => _query = value),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   Expanded(
                     child: ticketsAsync.when(
                       data: (tickets) {
@@ -185,15 +219,23 @@ class _TicketsScreenState extends ConsumerState<TicketsScreen> {
                           for (final beneficiary in beneficiaries)
                             beneficiary.id: beneficiary.name,
                         };
+                        final visible = tickets
+                            .where((t) =>
+                                matchesQuery(t.readableId, _query) ||
+                                matchesQuery(
+                                  beneficiaryNames[t.beneficiaryId] ?? '',
+                                  _query,
+                                ))
+                            .toList();
                         final passageCountByTicketId = <int, int>{};
                         for (final checkIn in checkInsAsync.valueOrNull ?? const []) {
                           passageCountByTicketId[checkIn.ticketId] =
                               (passageCountByTicketId[checkIn.ticketId] ?? 0) + 1;
                         }
                         return ListView.builder(
-                          itemCount: tickets.length,
+                          itemCount: visible.length,
                           itemBuilder: (context, index) {
-                            final ticket = tickets[index];
+                            final ticket = visible[index];
                             return Card(
                               margin: const EdgeInsets.only(bottom: 12),
                               child: ListTile(

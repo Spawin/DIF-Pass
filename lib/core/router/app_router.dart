@@ -7,6 +7,7 @@ import '../../features/beneficiaries/presentation/screens/csv_import_screen.dart
 import '../../features/checkin/presentation/screens/check_in_history_screen.dart';
 import '../../features/checkin/presentation/screens/check_in_scan_screen.dart';
 import '../../features/events/presentation/screens/event_archive_screen.dart';
+import '../../features/events/presentation/screens/event_detail_screen.dart';
 import '../../features/events/presentation/screens/event_form_screen.dart';
 import '../../features/events/presentation/screens/events_list_screen.dart';
 import '../../features/tickets/presentation/screens/ticket_preview_screen.dart';
@@ -36,6 +37,16 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/events/archives',
       builder: (context, state) => const EventArchiveScreen(),
+    ),
+    GoRoute(
+      path: '/events/:id',
+      redirect: (context, state) {
+        final id = int.tryParse(state.pathParameters['id'] ?? '');
+        return id == null ? '/' : null;
+      },
+      builder: (context, state) => EventDetailScreen(
+        eventId: int.parse(state.pathParameters['id']!),
+      ),
     ),
     GoRoute(
       path: '/events/:id/beneficiaries',

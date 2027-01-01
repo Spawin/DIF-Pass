@@ -755,7 +755,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkinManualEntryLabel.
   ///
   /// In en, this message translates to:
-  /// **'Ticket ID'**
+  /// **'Name or ticket ID'**
   String get checkinManualEntryLabel;
 
   /// No description provided for @checkinManualEntryAction.
@@ -1015,6 +1015,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Privacy policy'**
   String get settingsPrivacyPolicy;
+
+  /// No description provided for @checkinTorchAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Flashlight'**
+  String get checkinTorchAction;
+
+  /// No description provided for @eventScanAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan tickets'**
+  String get eventScanAction;
+
+  /// No description provided for @eventEditAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit event'**
+  String get eventEditAction;
+
+  /// No description provided for @ticketsSearchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or ticket ID'**
+  String get ticketsSearchLabel;
+
+  /// No description provided for @ticketsOptionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Template and generation'**
+  String get ticketsOptionsLabel;
 }
 
 class _AppLocalizationsDelegate

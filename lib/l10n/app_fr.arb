@@ -131,7 +131,7 @@
   "ticketPreviewShareError": "Impossible de partager le ticket.",
   "ticketPreviewShareSuccess": "Ticket partagé.",
   "ticketPreviewGeneratedByLabel": "Généré par",
-  "checkinManualEntryLabel": "Identifiant du ticket",
+  "checkinManualEntryLabel": "Nom ou identifiant du ticket",
   "checkinManualEntryAction": "Enregistrer",
   "checkinScreenTitle": "Contrôle de présence",
   "checkinManualEntryToggleAction": "Saisie manuelle",
@@ -174,5 +174,10 @@
   "settingsAuditCloudDeleteAction": "Réinitialiser les statistiques cloud",
   "settingsAuditCloudDeleteSuccess": "Identifiant statistique réinitialisé",
   "settingsAuditCloudDeleteError": "Échec de la réinitialisation des statistiques cloud",
-  "settingsPrivacyPolicy": "Politique de confidentialité"
+  "settingsPrivacyPolicy": "Politique de confidentialité",
+  "checkinTorchAction": "Lampe torche",
+  "eventScanAction": "Scanner les tickets",
+  "eventEditAction": "Modifier l'événement",
+  "ticketsSearchLabel": "Rechercher par nom ou identifiant",
+  "ticketsOptionsLabel": "Modèle et génération"
 }
