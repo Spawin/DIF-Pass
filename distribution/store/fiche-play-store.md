@@ -116,12 +116,10 @@ Available in French and English.
 |---|---|---|
 | Icône | 512×512 | `assets/brand/vector/icon_play_512.png` |
 | Bannière (image de présentation) | 1024×500 | `distribution/store/feature-graphic-fr.png` et `-en.png` |
-| Captures téléphone | 2 minimum, 4 à 8 conseillées | à faire, voir ci-dessous |
+| Captures téléphone | 2 minimum, 8 maximum | `distribution/store/screenshots/fr/` (7 images, dans cet ordre) |
 
-**Captures :** Play refuse une image dont le grand côté dépasse le double du petit.
-Les captures du Tecno (720×1612) sont trop hautes et doivent être recadrées.
-Prenez-les avec des données fictives : liste des événements, écran d'un
-événement, scan réussi (vert), « déjà enregistré » (orange), ticket, tickets.
+**Captures :** faites sur le Tecno avec des données fictives, recadrées en 1080×2160.
+Sans captures anglaises, la fiche anglaise reprend les françaises.
 Les captures pour tablettes sont facultatives pour commencer.
 
 ## 3. Catégorie et contact
